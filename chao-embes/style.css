@@ -1,0 +1,160 @@
+/* Tiệm Cháo EmBes: design màn hình TV. Nội dung lấy hoàn toàn từ menu.json và shop.json. */
+:root{
+  --bg:#E4F0D8; --ink:#1E3A2A; --muted:#4D6B57; --panel:#FFFDF6; --line:#CFE2C1;
+  --bowl:#1E3A2A; --bowl-ink:#F7F3E3; --bowl-muted:#B9D3BE; --bowl-line:rgba(255,255,255,.2);
+  --pumpkin:#F2A531; --pumpkin-ink:#2A1A00; --pumpkin-soft:#FCEBCB;
+  --berry:#C2416B; --berry-ink:#FFFFFF; --berry-soft:#FBE3EA; --berry-soft-ink:#5A1530;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#132019; --ink:#E8F2E1; --muted:#A9C2AF; --panel:#1C2E23; --line:#2C4535;
+    --bowl:#0B1611; --bowl-ink:#F7F3E3; --bowl-muted:#9FBCA6;
+    --pumpkin-soft:#3A2C12;
+    --berry:#F07AA0; --berry-ink:#2A0A16; --berry-soft:#3A1F2A; --berry-soft-ink:#FBDDE7;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#132019; --ink:#E8F2E1; --muted:#A9C2AF; --panel:#1C2E23; --line:#2C4535;
+  --bowl:#0B1611; --bowl-ink:#F7F3E3; --bowl-muted:#9FBCA6;
+  --pumpkin-soft:#3A2C12;
+  --berry:#F07AA0; --berry-ink:#2A0A16; --berry-soft:#3A1F2A; --berry-soft-ink:#FBDDE7;
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+/* Cỡ chữ gốc do render.js đặt (22.5px × hệ số co giãn) để menu dài vẫn vừa khung. */
+html{font-size:22.5px; height:100%; background:var(--bg)}
+html,body{margin:0; height:100%; overflow:hidden}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:"Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif;
+  line-height:1.3;
+  -webkit-font-smoothing:antialiased;
+}
+body.idle, body.idle *{cursor:none !important}
+.display{font-family:"Baloo 2", "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif}
+
+/* Khung cố định 1600×900 (dọc: 900×1600), co giãn bằng transform: scale() */
+.board{
+  position:fixed; top:0; left:0;
+  width:1600px; height:900px;
+  transform-origin:0 0;
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto;
+  gap:1.1rem; padding:1.3rem 1.7rem 1.4rem;
+}
+.board.portrait{width:900px; height:1600px}
+.loading{grid-row:1 / -1; align-self:center; justify-self:center; margin:0; font-size:2rem; color:var(--muted)}
+
+/* Đầu trang */
+.top{display:flex; justify-content:space-between; align-items:flex-end; gap:.6rem 2rem; flex-wrap:wrap; min-width:0}
+.brand{min-width:0}
+.brand h1{margin:0; font-size:3.3rem; line-height:.95; font-weight:800; letter-spacing:-.01em; overflow-wrap:anywhere}
+.brand p{margin:.35rem 0 0; font-size:1.3rem; color:var(--muted); font-weight:500}
+.contact{text-align:right; margin-left:auto}
+.phone{font-size:2.1rem; font-weight:700; line-height:1; white-space:nowrap}
+.addr{margin-top:.3rem; font-size:1.05rem; color:var(--muted)}
+
+/* Lưới cột: số cột do render.js chọn */
+.grid{display:grid; grid-template-columns:repeat(var(--cols,2), minmax(0,1fr)); gap:1.1rem; min-height:0}
+.col{display:flex; flex-direction:column; gap:1.1rem; min-height:0; min-width:0}
+
+/* Cột đầu tiên: “tô cháo” nền đậm */
+.col.bowl{
+  background:var(--bowl); color:var(--bowl-ink);
+  border:1px solid var(--line);
+  border-radius:1.4rem 1.4rem 4rem 4rem;
+  padding:1.3rem 1.6rem 2rem;
+  gap:1rem;
+}
+.col.bowl .group + .group{border-top:1px solid var(--bowl-line); padding-top:.9rem}
+.steam{width:2.2rem; height:2.2rem; color:var(--pumpkin); flex:none; margin-left:.4rem; align-self:flex-end}
+
+/* Các cột còn lại: thẻ nền sáng */
+.panel{
+  flex:1 0 auto;
+  background:var(--panel); border:1px solid var(--line);
+  border-radius:1.4rem; padding:1.2rem 1.5rem;
+}
+
+/* Nhóm món */
+.ghead{display:flex; align-items:flex-end; gap:.8rem; margin-bottom:.35rem}
+.ghead h2{margin:0; font-size:2rem; line-height:1; font-weight:800; flex:1; min-width:0; display:flex; align-items:flex-end}
+.bowl .ghead h2{font-size:2.3rem}
+.plabels{font-size:.95rem; font-weight:600; color:var(--muted); white-space:nowrap; padding:0 .7rem}
+.bowl .plabels{color:var(--bowl-muted)}
+.gnote{margin:0 0 .3rem; font-size:1rem; color:var(--muted)}
+.bowl .gnote{color:var(--bowl-muted)}
+
+.items{display:flex; flex-direction:column}
+.items.inner2{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:1.4rem}
+
+/* Một món */
+.row{display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:.8rem; padding:.42rem 0; border-top:1px dashed var(--line)}
+.bowl .row{border-top-color:var(--bowl-line)}
+.items > .row:first-child, .items.inner2 > .row:nth-child(-n+2){border-top:0}
+.name{font-size:1.3rem; font-weight:600; line-height:1.22; overflow-wrap:anywhere}
+.bowl .name{font-size:1.45rem}
+.sub{font-size:1rem; opacity:.8; font-weight:400; margin-top:.1rem; overflow-wrap:anywhere}
+
+/* Món không có giá đứng liền nhau: xếp gọn 2 cột */
+.list{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:1.4rem; border-top:1px dashed var(--line)}
+.bowl .list{border-top-color:var(--bowl-line)}
+.items > .list:first-child{border-top:0}
+.list .row{grid-template-columns:minmax(0,1fr); align-content:start}
+.list .row:nth-child(-n+2){border-top:0}
+
+/* Ô giá */
+.price{
+  font-family:"Baloo 2", "Be Vietnam Pro", Arial, sans-serif;
+  font-weight:700; font-size:1.3rem; line-height:1.2;
+  background:var(--pumpkin); color:var(--pumpkin-ink);
+  padding:.1rem .7rem; border-radius:999px; white-space:nowrap;
+}
+.bowl .price{font-size:1.42rem}
+.price .pl{font-weight:600; font-size:.8em; opacity:.8; margin-right:.2em}
+
+/* Nhãn */
+.tag{
+  display:inline-block; vertical-align:.12em;
+  font-family:"Be Vietnam Pro", Arial, sans-serif;
+  font-weight:700; font-size:.68em; line-height:1.3;
+  border-radius:.45rem; padding:.02rem .45rem; margin-right:.4rem;
+}
+.tag.new{background:var(--berry); color:var(--berry-ink)}
+.tag.out{background:var(--muted); color:var(--panel)}
+.bowl .tag.out{background:var(--bowl-muted); color:var(--bowl)}
+
+.row.is-out .txt > *, .row.is-out .price{opacity:.45}
+.row.is-out .txt > .name{text-decoration:line-through; text-decoration-thickness:.08em}
+.row.is-out .name .tag{text-decoration:none}
+
+.row.is-special{
+  background:var(--pumpkin-soft); border-radius:.8rem;
+  padding-left:.6rem; padding-right:.6rem; margin:0 -.6rem;
+  border-top-color:transparent;
+}
+.bowl .row.is-special{background:rgba(242,165,49,.18)}
+.row.is-special + .row{border-top-color:transparent}
+.row.is-special .name::before{content:"★ "; color:var(--pumpkin)}
+
+/* Ghi chú cuối trang */
+.notes{
+  display:flex; flex-wrap:wrap; gap:.4rem 2rem; align-items:center;
+  background:var(--berry-soft); color:var(--berry-soft-ink);
+  border-radius:1.2rem; padding:.7rem 1.4rem;
+  margin:0; list-style:none; font-size:1.1rem; font-weight:500;
+}
+.notes li{position:relative; padding-left:1rem}
+.notes li::before{content:""; position:absolute; left:0; top:.55em; width:.42rem; height:.42rem; border-radius:50%; background:var(--berry)}
+
+/* Nút toàn màn hình */
+.fs{
+  position:fixed; right:16px; bottom:16px; z-index:2;
+  font:600 16px/1 "Be Vietnam Pro", Arial, sans-serif;
+  background:var(--ink); color:var(--bg); border:0; border-radius:999px;
+  padding:12px 18px; cursor:pointer; opacity:.85;
+}
+.fs:focus-visible{outline:3px solid var(--pumpkin); outline-offset:3px}
+.fs[hidden]{display:none}
