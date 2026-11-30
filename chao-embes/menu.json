@@ -1,0 +1,132 @@
+{
+  "version": 2,
+  "updated_at": "2026-11-30T22:44:21+07:00",
+  "title": "Menu thứ Sáu",
+  "groups": [
+    {
+      "id": "chao-cao-cap",
+      "name": "Cháo hạt cao cấp",
+      "items": [
+        {
+          "name": "Cá hồi sốt mướp hương",
+          "desc": "Nấu cùng đậu xanh",
+          "prices": [
+            {
+              "label": "Nhỏ",
+              "value": 25000
+            },
+            {
+              "label": "Lớn",
+              "value": 30000
+            }
+          ],
+          "tags": []
+        },
+        {
+          "name": "Thăn bò hầm hạt quinoa",
+          "prices": [
+            {
+              "label": "Nhỏ",
+              "value": 20000
+            },
+            {
+              "label": "Lớn",
+              "value": 25000
+            }
+          ],
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "chao-dinh-duong",
+      "name": "Cháo dinh dưỡng",
+      "items": [
+        {
+          "name": "Thăn heo, lươn hoặc gà ác",
+          "prices": [
+            {
+              "label": "Nhỏ",
+              "value": 15000
+            },
+            {
+              "label": "Lớn",
+              "value": 20000
+            }
+          ],
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "mon-an",
+      "name": "Món ăn",
+      "items": [
+        {
+          "name": "Nui mềm thịt trứng",
+          "prices": [
+            {
+              "label": "Nhỏ",
+              "value": 15000
+            },
+            {
+              "label": "Lớn",
+              "value": 20000
+            }
+          ],
+          "tags": []
+        },
+        {
+          "name": "Cơm cuộn",
+          "prices": [],
+          "tags": []
+        },
+        {
+          "name": "Cơm nắm",
+          "prices": [],
+          "tags": []
+        },
+        {
+          "name": "Bánh bao mặn, ngọt",
+          "desc": "Có loại healthy gạo lứt",
+          "prices": [],
+          "tags": []
+        },
+        {
+          "name": "Mì trộn spaghetti",
+          "prices": [],
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "sua-hat",
+      "name": "Sữa hạt",
+      "note": "Giá ly giấy tùy loại hạt",
+      "items": [
+        {
+          "name": "Hạt điều mix đậu gà",
+          "desc": "Ly giấy nóng 270ml, chai ấm 330ml",
+          "prices": [
+            {
+              "label": "Ly",
+              "value": 18000
+            },
+            {
+              "label": "Chai",
+              "value": 23000
+            }
+          ],
+          "tags": [
+            "moi"
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Rau củ hôm nay: cải ngọt, cà rốt, bí đỏ",
+    "Có cháo không gia vị, ít gia vị cho bé dưới 1 tuổi",
+    "Dầu, gia vị dùng riêng, an toàn cho bé"
+  ]
+}
