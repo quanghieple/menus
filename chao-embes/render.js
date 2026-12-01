@@ -7,6 +7,8 @@ const K_MIN = 0.45;
 const K_MAX = 1.4;
 const REFRESH_MS = 60_000;
 const RETRY_FIRST_MS = 10_000;
+// Số cột cố định để bố cục giữ nguyên giữa các ngày; chỉ thêm cột khi menu quá dài không vừa.
+const PREFERRED_COLS = { landscape: 2, portrait: 1 };
 
 // ---------- Hàm thuần (có test) ----------
 
@@ -68,6 +70,21 @@ export function partition(weights, cols) {
     i = j;
   }
   return out;
+}
+
+/**
+ * Chọn bố cục từ các kết quả đo [{ option, k }] (k < K_MIN nghĩa là không vừa).
+ * Ưu tiên bố cục có đúng `preferredCols` cột còn vừa khung, để menu mỗi ngày giữ cùng cấu trúc;
+ * nếu không có thì lấy bố cục vừa khung cho chữ to nhất.
+ */
+export function pickLayout(results, preferredCols) {
+  const fitting = results.filter((r) => r.k >= K_MIN);
+  const preferred = fitting.filter((r) => r.option.columns.length === preferredCols);
+  const pool = preferred.length ? preferred : fitting.length ? fitting : results;
+  let best = null;
+  // Ưu tiên chữ to; chỉ dùng thêm cột/chia đôi khi chữ to hơn rõ rệt (>3%)
+  for (const r of pool) if (!best || r.k > best.k * 1.03) best = r;
+  return best;
 }
 
 // ---------- Dựng DOM ----------
@@ -236,13 +253,12 @@ function render(board, shop, menu) {
   const orientation = shop.orientation === "portrait" ? "portrait" : "landscape";
   board.classList.toggle("portrait", orientation === "portrait");
 
-  let best = null;
+  const results = [];
   for (const option of layoutOptions(menu)) {
     buildBoard(board, shop, menu, option);
-    const k = bestK(board);
-    // Ưu tiên chữ to; chỉ dùng thêm cột/chia đôi khi chữ to hơn rõ rệt (>3%)
-    if (!best || k > best.k * 1.03) best = { option, k };
+    results.push({ option, k: bestK(board) });
   }
+  const best = pickLayout(results, Math.min(PREFERRED_COLS[orientation], menu.groups.length));
   buildBoard(board, shop, menu, best.option);
   setK(Math.max(best.k, K_MIN));
   document.title = `${menu.title} · ${shop.name}`;
