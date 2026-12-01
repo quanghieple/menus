@@ -1,6 +1,6 @@
 {
-  "version": 4,
-  "updated_at": "2026-12-01T22:22:50+07:00",
+  "version": 5,
+  "updated_at": "2026-12-01T22:25:40+07:00",
   "title": "Menu thứ Tư",
   "groups": [
     {
@@ -132,8 +132,8 @@
     }
   ],
   "notes": [
-    "Rau củ hôm nay: rau ngót, bí đỏ",
-    "Có cháo không gia vị, ít gia vị cho bé dưới 1 tuổi",
-    "Dầu, gia vị dùng riêng, an toàn cho bé"
+    "Rau hôm nay: rau ngót, bí đỏ.",
+    "Có cháo không gia vị, ít gia vị cho bé dưới 1 tuổi.",
+    "Dầu và gia vị dùng riêng, an toàn cho bé."
   ]
 }
