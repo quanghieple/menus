@@ -1,8 +1,62 @@
 {
-  "version": 3,
-  "updated_at": "2026-12-01T21:41:05+07:00",
+  "version": 4,
+  "updated_at": "2026-12-01T22:22:50+07:00",
   "title": "Menu thứ Tư",
   "groups": [
+    {
+      "id": "chao-cao-cap",
+      "name": "Cháo hạt cao cấp",
+      "items": [
+        {
+          "name": "Sườn non hầm ngũ đậu",
+          "prices": [
+            {
+              "value": 20000,
+              "label": "Nhỏ"
+            },
+            {
+              "value": 25000,
+              "label": "Lớn"
+            }
+          ],
+          "tags": []
+        },
+        {
+          "name": "Bồ câu sốt nấm rơm",
+          "prices": [
+            {
+              "value": 20000,
+              "label": "Nhỏ"
+            },
+            {
+              "value": 25000,
+              "label": "Lớn"
+            }
+          ],
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "chao-dinh-duong",
+      "name": "Cháo dinh dưỡng",
+      "items": [
+        {
+          "name": "Thăn heo, thăn bò hoặc cá hấp đậu",
+          "prices": [
+            {
+              "value": 15000,
+              "label": "Nhỏ"
+            },
+            {
+              "value": 20000,
+              "label": "Lớn"
+            }
+          ],
+          "tags": []
+        }
+      ]
+    },
     {
       "id": "mon-an",
       "name": "Món ăn",
@@ -75,60 +129,6 @@
         }
       ],
       "note": "Giá ly tùy loại hạt"
-    },
-    {
-      "id": "chao-cao-cap",
-      "name": "Cháo hạt cao cấp",
-      "items": [
-        {
-          "name": "Sườn non hầm ngũ đậu",
-          "prices": [
-            {
-              "value": 20000,
-              "label": "Nhỏ"
-            },
-            {
-              "value": 25000,
-              "label": "Lớn"
-            }
-          ],
-          "tags": []
-        },
-        {
-          "name": "Bồ câu sốt nấm rơm",
-          "prices": [
-            {
-              "value": 20000,
-              "label": "Nhỏ"
-            },
-            {
-              "value": 25000,
-              "label": "Lớn"
-            }
-          ],
-          "tags": []
-        }
-      ]
-    },
-    {
-      "id": "chao-dinh-duong",
-      "name": "Cháo dinh dưỡng",
-      "items": [
-        {
-          "name": "Thăn heo, thăn bò hoặc cá hấp đậu",
-          "prices": [
-            {
-              "value": 15000,
-              "label": "Nhỏ"
-            },
-            {
-              "value": 20000,
-              "label": "Lớn"
-            }
-          ],
-          "tags": []
-        }
-      ]
     }
   ],
   "notes": [
