@@ -1,79 +1,15 @@
 {
-  "version": 2,
-  "updated_at": "2026-11-30T22:44:21+07:00",
-  "title": "Menu thứ Sáu",
+  "version": 3,
+  "updated_at": "2026-12-01T21:41:05+07:00",
+  "title": "Menu thứ Tư",
   "groups": [
-    {
-      "id": "chao-cao-cap",
-      "name": "Cháo hạt cao cấp",
-      "items": [
-        {
-          "name": "Cá hồi sốt mướp hương",
-          "desc": "Nấu cùng đậu xanh",
-          "prices": [
-            {
-              "label": "Nhỏ",
-              "value": 25000
-            },
-            {
-              "label": "Lớn",
-              "value": 30000
-            }
-          ],
-          "tags": []
-        },
-        {
-          "name": "Thăn bò hầm hạt quinoa",
-          "prices": [
-            {
-              "label": "Nhỏ",
-              "value": 20000
-            },
-            {
-              "label": "Lớn",
-              "value": 25000
-            }
-          ],
-          "tags": []
-        }
-      ]
-    },
-    {
-      "id": "chao-dinh-duong",
-      "name": "Cháo dinh dưỡng",
-      "items": [
-        {
-          "name": "Thăn heo, lươn hoặc gà ác",
-          "prices": [
-            {
-              "label": "Nhỏ",
-              "value": 15000
-            },
-            {
-              "label": "Lớn",
-              "value": 20000
-            }
-          ],
-          "tags": []
-        }
-      ]
-    },
     {
       "id": "mon-an",
       "name": "Món ăn",
       "items": [
         {
-          "name": "Nui mềm thịt trứng",
-          "prices": [
-            {
-              "label": "Nhỏ",
-              "value": 15000
-            },
-            {
-              "label": "Lớn",
-              "value": 20000
-            }
-          ],
+          "name": "Bánh bao gạo lứt gà nấm",
+          "prices": [],
           "tags": []
         },
         {
@@ -88,7 +24,6 @@
         },
         {
           "name": "Bánh bao mặn, ngọt",
-          "desc": "Có loại healthy gạo lứt",
           "prices": [],
           "tags": []
         },
@@ -96,36 +31,108 @@
           "name": "Mì trộn spaghetti",
           "prices": [],
           "tags": []
+        },
+        {
+          "name": "Nui mềm thịt trứng",
+          "prices": [
+            {
+              "value": 15000,
+              "label": "Nhỏ"
+            },
+            {
+              "value": 20000,
+              "label": "Lớn"
+            }
+          ],
+          "tags": []
         }
       ]
     },
     {
       "id": "sua-hat",
       "name": "Sữa hạt",
-      "note": "Giá ly giấy tùy loại hạt",
       "items": [
         {
-          "name": "Hạt điều mix đậu gà",
-          "desc": "Ly giấy nóng 270ml, chai ấm 330ml",
+          "name": "Sữa hạnh nhân cacao",
           "prices": [
             {
-              "label": "Ly",
-              "value": 18000
+              "value": 18000,
+              "label": "Ly"
             },
             {
-              "label": "Chai",
-              "value": 23000
+              "value": 23000,
+              "label": "Chai"
+            },
+            {
+              "value": 45000,
+              "label": "2 chai"
             }
           ],
           "tags": [
             "moi"
-          ]
+          ],
+          "desc": "Ly 270ml, chai 330ml"
+        }
+      ],
+      "note": "Giá ly tùy loại hạt"
+    },
+    {
+      "id": "chao-cao-cap",
+      "name": "Cháo hạt cao cấp",
+      "items": [
+        {
+          "name": "Sườn non hầm ngũ đậu",
+          "prices": [
+            {
+              "value": 20000,
+              "label": "Nhỏ"
+            },
+            {
+              "value": 25000,
+              "label": "Lớn"
+            }
+          ],
+          "tags": []
+        },
+        {
+          "name": "Bồ câu sốt nấm rơm",
+          "prices": [
+            {
+              "value": 20000,
+              "label": "Nhỏ"
+            },
+            {
+              "value": 25000,
+              "label": "Lớn"
+            }
+          ],
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "chao-dinh-duong",
+      "name": "Cháo dinh dưỡng",
+      "items": [
+        {
+          "name": "Thăn heo, thăn bò hoặc cá hấp đậu",
+          "prices": [
+            {
+              "value": 15000,
+              "label": "Nhỏ"
+            },
+            {
+              "value": 20000,
+              "label": "Lớn"
+            }
+          ],
+          "tags": []
         }
       ]
     }
   ],
   "notes": [
-    "Rau củ hôm nay: cải ngọt, cà rốt, bí đỏ",
+    "Rau củ hôm nay: rau ngót, bí đỏ",
     "Có cháo không gia vị, ít gia vị cho bé dưới 1 tuổi",
     "Dầu, gia vị dùng riêng, an toàn cho bé"
   ]
