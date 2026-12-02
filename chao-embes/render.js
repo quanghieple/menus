@@ -73,6 +73,36 @@ export function partition(weights, cols) {
 }
 
 /**
+ * Các khối của menu theo `group.block` (giữ thứ tự nhóm): [{ n, groups: [chỉ số nhóm] }].
+ * Trả null nếu menu không chia khối.
+ */
+export function menuBlocks(groups) {
+  if (!groups.some((g) => g.block != null)) return null;
+  const out = [];
+  groups.forEach((g, gi) => {
+    const n = g.block ?? 1;
+    const last = out[out.length - 1];
+    if (last && last.n === n) last.groups.push(gi);
+    else out.push({ n, groups: [gi] });
+  });
+  return out;
+}
+
+/**
+ * Các cách xếp khối vào cột, cách đầu tiên là cách chuẩn (giữ nguyên mỗi ngày):
+ * ngang: khối 1 ở cột trái, các khối còn lại xếp chồng ở cột phải; dọc: một cột.
+ * Các cách sau chỉ dùng khi cách chuẩn không vừa khung kể cả với chữ nhỏ nhất.
+ */
+export function blockArrangements(blocks, orientation) {
+  if (blocks.length === 1) return [[blocks]];
+  const two = [[blocks[0]], blocks.slice(1)];
+  if (orientation === "portrait") return [[blocks], two];
+  const out = [two];
+  if (blocks.length > 2) out.push([[blocks[0]], ...blocks.slice(1).map((b) => [b])]);
+  return out;
+}
+
+/**
  * Chọn bố cục từ các kết quả đo [{ option, k }] (k < K_MIN nghĩa là không vừa).
  * Ưu tiên bố cục có đúng `preferredCols` cột còn vừa khung, để menu mỗi ngày giữ cùng cấu trúc;
  * nếu không có thì lấy bố cục vừa khung cho chữ to nhất.
@@ -142,15 +172,19 @@ function itemRow(item, withLabels) {
 }
 
 function groupBlock(group, { inner2, first, inBowl }) {
-  const sec = el("section", inBowl ? "group" : "group panel");
+  // Nhóm không tên = món lẻ của khối: không có tiêu đề
+  const loose = group.name == null;
+  const sec = el("section", loose ? "group loose" : "group");
   const labels = sharedLabels(group.items);
 
-  const head = el("div", "ghead");
-  const h2 = el("h2", "display", group.name);
-  if (first && inBowl) h2.appendChild(steamIcon());
-  head.appendChild(h2);
+  const head = el("div", loose ? "ghead only-labels" : "ghead");
+  if (!loose) {
+    const h2 = el("h2", "display", group.name);
+    if (first && inBowl) h2.appendChild(steamIcon());
+    head.appendChild(h2);
+  }
   if (labels) head.appendChild(el("span", "plabels", labels.join(" / ")));
-  sec.appendChild(head);
+  if (head.childNodes.length) sec.appendChild(head);
   if (group.note) sec.appendChild(el("p", "gnote", group.note));
 
   const items = el("div", inner2 ? "items inner2" : "items");
@@ -186,16 +220,28 @@ function buildBoard(board, shop, menu, option) {
   }
   board.appendChild(top);
 
+  // option.columns: mỗi cột là danh sách khối, mỗi khối { n, groups }.
+  // Cột đầu là “tô cháo” nền đậm chứa thẳng các nhóm; ở các cột khác mỗi khối là một thẻ sáng.
   const grid = el("section", "grid");
   grid.style.setProperty("--cols", String(option.columns.length));
-  option.columns.forEach((idxs, c) => {
-    const col = el("div", c === 0 ? "col bowl" : "col");
-    idxs.forEach((gi, t) => {
-      const g = menu.groups[gi];
-      col.appendChild(
-        groupBlock(g, { inner2: option.inner2 && g.items.length >= 6, first: t === 0, inBowl: c === 0 }),
-      );
-    });
+  option.columns.forEach((blocks, c) => {
+    const bowl = c === 0;
+    const col = el("div", bowl ? "col bowl" : "col");
+    if (bowl && blocks.length === 1 && blocks[0].n != null) col.dataset.block = String(blocks[0].n);
+    let t = 0;
+    for (const b of blocks) {
+      let host = col;
+      if (!bowl) {
+        host = el("div", "panel");
+        if (b.n != null) host.dataset.block = String(b.n);
+        col.appendChild(host);
+      }
+      for (const gi of b.groups) {
+        const g = menu.groups[gi];
+        host.appendChild(groupBlock(g, { inner2: option.inner2 && g.items.length >= 6, first: t === 0, inBowl: bowl }));
+        t++;
+      }
+    }
     grid.appendChild(col);
   });
   board.appendChild(grid);
@@ -221,12 +267,22 @@ function fits(board) {
   return true;
 }
 
-function layoutOptions(menu) {
-  const weights = menu.groups.map((g) => g.items.length + 2 + (g.note ? 0.6 : 0));
+function layoutOptions(menu, orientation) {
   const hasBig = menu.groups.some((g) => g.items.length >= 6);
+  const arrangements = [];
+  const blocks = menuBlocks(menu.groups);
+  if (blocks) {
+    // Menu có chia khối: khối cố định, chỉ co chữ
+    arrangements.push(...blockArrangements(blocks, orientation));
+  } else {
+    // Chưa chia khối: tự chia nhóm vào cột, cột đầu là một khối, mỗi nhóm ở cột khác là một khối
+    const weights = menu.groups.map((g) => g.items.length + 2 + (g.note ? 0.6 : 0));
+    for (let cols = 1; cols <= Math.min(4, menu.groups.length); cols++) {
+      arrangements.push(partition(weights, cols).map((idxs, c) => (c === 0 ? [{ n: null, groups: idxs }] : idxs.map((gi) => ({ n: null, groups: [gi] })))));
+    }
+  }
   const out = [];
-  for (let cols = 1; cols <= Math.min(4, menu.groups.length); cols++) {
-    const columns = partition(weights, cols);
+  for (const columns of arrangements) {
     out.push({ columns, inner2: false });
     if (hasBig) out.push({ columns, inner2: true });
   }
@@ -254,11 +310,13 @@ function render(board, shop, menu) {
   board.classList.toggle("portrait", orientation === "portrait");
 
   const results = [];
-  for (const option of layoutOptions(menu)) {
+  const options = layoutOptions(menu, orientation);
+  for (const option of options) {
     buildBoard(board, shop, menu, option);
     results.push({ option, k: bestK(board) });
   }
-  const best = pickLayout(results, Math.min(PREFERRED_COLS[orientation], menu.groups.length));
+  const preferred = menuBlocks(menu.groups) ? options[0].columns.length : Math.min(PREFERRED_COLS[orientation], menu.groups.length);
+  const best = pickLayout(results, preferred);
   buildBoard(board, shop, menu, best.option);
   setK(Math.max(best.k, K_MIN));
   document.title = `${menu.title} · ${shop.name}`;
