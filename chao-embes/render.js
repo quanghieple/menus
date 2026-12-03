@@ -9,6 +9,10 @@ const REFRESH_MS = 60_000;
 const RETRY_FIRST_MS = 10_000;
 // Số cột cố định để bố cục giữ nguyên giữa các ngày; chỉ thêm cột khi menu quá dài không vừa.
 const PREFERRED_COLS = { landscape: 2, portrait: 1 };
+// Cột “tô cháo” rộng hơn các cột khác để tên cháo ít xuống dòng
+const BOWL_FR = 1.3;
+// Tên cháo được phóng to thêm tối đa bao nhiêu lần so với cỡ gốc, nếu còn chỗ
+const BN_MAX = 1.7;
 
 // ---------- Hàm thuần (có test) ----------
 
@@ -208,6 +212,7 @@ function groupBlock(group, { inner2, first, inBowl, prevLabels = null }) {
 
 function buildBoard(board, shop, menu, option) {
   board.replaceChildren();
+  board.style.gridTemplateRows = "";
 
   const top = el("header", "top");
   const brand = el("div", "brand");
@@ -226,6 +231,9 @@ function buildBoard(board, shop, menu, option) {
   // Cột đầu là “tô cháo” nền đậm chứa thẳng các nhóm; ở các cột khác mỗi khối là một thẻ sáng.
   const grid = el("section", "grid");
   grid.style.setProperty("--cols", String(option.columns.length));
+  const rest = option.columns.length - 1;
+  grid.style.gridTemplateColumns = rest ? `minmax(0,${BOWL_FR}fr) repeat(${rest}, minmax(0,1fr))` : "minmax(0,1fr)";
+  let lastCol = null;
   option.columns.forEach((blocks, c) => {
     const bowl = c === 0;
     const col = el("div", bowl ? "col bowl" : "col");
@@ -247,13 +255,19 @@ function buildBoard(board, shop, menu, option) {
       }
     }
     grid.appendChild(col);
+    lastCol = col;
   });
   board.appendChild(grid);
 
   if (menu.notes && menu.notes.length) {
     const notes = el("ul", "notes");
     for (const n of menu.notes) notes.appendChild(el("li", "", n));
-    board.appendChild(notes);
+    // Nhiều cột: ghi chú nằm cuối cột cuối; một cột: nằm dưới cùng trang
+    if (option.columns.length > 1) lastCol.appendChild(notes);
+    else {
+      board.style.gridTemplateRows = "auto minmax(0,1fr) auto";
+      board.appendChild(notes);
+    }
   }
 }
 
@@ -309,12 +323,32 @@ function bestK(board) {
   return lo;
 }
 
+function setBn(board, bn) {
+  board.style.setProperty("--bn", bn.toFixed(3));
+}
+
+/** Giữ cỡ chữ chung, phóng to riêng tên cháo hết mức còn vừa khung. */
+function bestBn(board) {
+  let lo = 1;
+  let hi = BN_MAX;
+  setBn(board, hi);
+  if (fits(board)) return hi;
+  for (let i = 0; i < 8; i++) {
+    const mid = (lo + hi) / 2;
+    setBn(board, mid);
+    if (fits(board)) lo = mid;
+    else hi = mid;
+  }
+  return lo;
+}
+
 function render(board, shop, menu) {
   const orientation = shop.orientation === "portrait" ? "portrait" : "landscape";
   board.classList.toggle("portrait", orientation === "portrait");
 
   const results = [];
   const options = layoutOptions(menu, orientation);
+  setBn(board, 1);
   for (const option of options) {
     buildBoard(board, shop, menu, option);
     results.push({ option, k: bestK(board) });
@@ -323,6 +357,7 @@ function render(board, shop, menu) {
   const best = pickLayout(results, preferred);
   buildBoard(board, shop, menu, best.option);
   setK(Math.max(best.k, K_MIN));
+  setBn(board, best.k >= K_MIN ? bestBn(board) : 1);
   document.title = `${menu.title} · ${shop.name}`;
   scale(board);
 }
