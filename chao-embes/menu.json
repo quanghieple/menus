@@ -1,7 +1,7 @@
 {
-  "version": 6,
-  "updated_at": "2026-12-03T19:56:29+07:00",
-  "title": "Menu thứ Tư",
+  "version": 7,
+  "updated_at": "2026-12-03T19:57:49+07:00",
+  "title": "Menu thứ Sáu",
   "groups": [
     {
       "id": "chao-cao-cap",
@@ -9,7 +9,7 @@
       "block": 1,
       "items": [
         {
-          "name": "Sườn non hầm ngũ đậu",
+          "name": "Tôm sốt mướp mix đậu lăng đỏ",
           "prices": [
             {
               "value": 20000,
@@ -23,7 +23,7 @@
           "tags": []
         },
         {
-          "name": "Bồ câu sốt nấm rơm",
+          "name": "Gà ác hầm sen tươi, đậu xanh",
           "prices": [
             {
               "value": 20000,
@@ -44,17 +44,8 @@
       "block": 1,
       "items": [
         {
-          "name": "Thăn heo, thăn bò hoặc cá hấp đậu",
-          "prices": [
-            {
-              "value": 15000,
-              "label": "Nhỏ"
-            },
-            {
-              "value": 20000,
-              "label": "Lớn"
-            }
-          ],
+          "name": "Thăn heo, thăn bò, tim heo hoặc lươn",
+          "prices": [],
           "tags": []
         }
       ]
@@ -90,6 +81,11 @@
           "tags": []
         },
         {
+          "name": "Bánh lá dứa mềm không nhân",
+          "prices": [],
+          "tags": []
+        },
+        {
           "name": "Cơm cuộn",
           "prices": [],
           "tags": []
@@ -117,7 +113,7 @@
       "block": 3,
       "items": [
         {
-          "name": "Sữa hạnh nhân cacao",
+          "name": "Sữa maca bí đỏ sen tươi",
           "prices": [
             {
               "value": 18000,
@@ -132,17 +128,15 @@
               "label": "2 chai"
             }
           ],
-          "tags": [
-            "moi"
-          ],
+          "tags": [],
           "desc": "Ly 270ml, chai 330ml"
         }
       ],
-      "note": "Giá ly tùy loại hạt"
+      "note": "Giá tùy loại hạt"
     }
   ],
   "notes": [
-    "Rau hôm nay: rau ngót, bí đỏ.",
+    "Rau hôm nay: mồng tơi, bí đỏ, khoai mỡ.",
     "Có cháo không gia vị, ít gia vị cho bé dưới 1 tuổi.",
     "Dầu và gia vị dùng riêng, an toàn cho bé."
   ]
