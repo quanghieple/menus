@@ -1,6 +1,6 @@
 {
-  "version": 8,
-  "updated_at": "2026-12-03T20:04:21+07:00",
+  "version": 9,
+  "updated_at": "2026-12-03T20:04:55+07:00",
   "title": "Menu thứ Sáu",
   "groups": [
     {
@@ -99,6 +99,20 @@
       "block": 2,
       "items": [
         {
+          "name": "Nui mềm thịt trứng",
+          "prices": [
+            {
+              "value": 15000,
+              "label": "Nhỏ"
+            },
+            {
+              "value": 20000,
+              "label": "Lớn"
+            }
+          ],
+          "tags": []
+        },
+        {
           "name": "Bánh bao gạo lứt gà nấm",
           "prices": [],
           "tags": []
@@ -126,26 +140,6 @@
         {
           "name": "Mì trộn spaghetti",
           "prices": [],
-          "tags": []
-        }
-      ]
-    },
-    {
-      "id": "mon-le-2",
-      "block": 2,
-      "items": [
-        {
-          "name": "Nui mềm thịt trứng",
-          "prices": [
-            {
-              "value": 15000,
-              "label": "Nhỏ"
-            },
-            {
-              "value": 20000,
-              "label": "Lớn"
-            }
-          ],
           "tags": []
         }
       ]
