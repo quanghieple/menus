@@ -1,6 +1,6 @@
 {
-  "version": 7,
-  "updated_at": "2026-12-03T19:57:49+07:00",
+  "version": 8,
+  "updated_at": "2026-12-03T20:04:21+07:00",
   "title": "Menu thứ Sáu",
   "groups": [
     {
@@ -44,26 +44,49 @@
       "block": 1,
       "items": [
         {
-          "name": "Thăn heo, thăn bò, tim heo hoặc lươn",
-          "prices": [],
-          "tags": []
-        }
-      ]
-    },
-    {
-      "id": "mon-le-1",
-      "block": 1,
-      "items": [
-        {
-          "name": "Nui mềm thịt trứng",
+          "name": "Thăn heo",
           "prices": [
             {
-              "value": 15000,
-              "label": "Nhỏ"
+              "value": 15000
             },
             {
-              "value": 20000,
-              "label": "Lớn"
+              "value": 20000
+            }
+          ],
+          "tags": []
+        },
+        {
+          "name": "Thăn bò",
+          "prices": [
+            {
+              "value": 15000
+            },
+            {
+              "value": 20000
+            }
+          ],
+          "tags": []
+        },
+        {
+          "name": "Tim heo",
+          "prices": [
+            {
+              "value": 15000
+            },
+            {
+              "value": 20000
+            }
+          ],
+          "tags": []
+        },
+        {
+          "name": "Lươn",
+          "prices": [
+            {
+              "value": 15000
+            },
+            {
+              "value": 20000
             }
           ],
           "tags": []
@@ -103,6 +126,26 @@
         {
           "name": "Mì trộn spaghetti",
           "prices": [],
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "mon-le-2",
+      "block": 2,
+      "items": [
+        {
+          "name": "Nui mềm thịt trứng",
+          "prices": [
+            {
+              "value": 15000,
+              "label": "Nhỏ"
+            },
+            {
+              "value": 20000,
+              "label": "Lớn"
+            }
+          ],
           "tags": []
         }
       ]
