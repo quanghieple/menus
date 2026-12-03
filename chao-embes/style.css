@@ -64,11 +64,17 @@ body.idle, body.idle *{cursor:none !important}
 .col.bowl{
   background:var(--bowl); color:var(--bowl-ink);
   border:1px solid var(--line);
-  border-radius:1.4rem 1.4rem 4rem 4rem;
-  padding:1.3rem 1.6rem 2rem;
+  /* Bo góc đều, giống các thẻ ở cột phải */
+  border-radius:1.4rem;
+  padding:1.3rem 1.6rem 1.3rem;
   gap:1rem;
 }
 .col.bowl .group + .group{border-top:1px solid var(--bowl-line); padding-top:.9rem}
+/* Món lẻ: không tiêu đề, không đường ngăn nhóm; nối tiếp danh sách món của nhóm trên bằng nét đứt */
+.col.bowl .group + .group.loose, .panel .group + .group.loose{border-top:0; margin-top:0; padding-top:0}
+.col.bowl .group.loose{margin-top:-1rem}
+.group.loose .items > .row:first-child{border-top:1px dashed var(--line)}
+.bowl .group.loose .items > .row:first-child{border-top-color:var(--bowl-line)}
 .steam{width:2.2rem; height:2.2rem; color:var(--pumpkin); flex:none; margin-left:.4rem; align-self:flex-end}
 
 /* Các cột còn lại: thẻ nền sáng */
@@ -87,7 +93,7 @@ body.idle, body.idle *{cursor:none !important}
 .ghead h2{margin:0; font-size:2rem; line-height:1; font-weight:800; flex:1; min-width:0; display:flex; align-items:flex-end}
 .bowl .ghead h2{font-size:2.3rem}
 .plabels{font-size:.95rem; font-weight:600; color:var(--muted); white-space:nowrap; padding:0 .7rem}
-.bowl .plabels{color:var(--bowl-muted)}
+.bowl .plabels{color:var(--bowl-muted); font-size:1.15rem}
 .gnote{margin:0 0 .3rem; font-size:1rem; color:var(--muted)}
 .bowl .gnote{color:var(--bowl-muted)}
 
@@ -99,7 +105,9 @@ body.idle, body.idle *{cursor:none !important}
 .bowl .row{border-top-color:var(--bowl-line)}
 .items > .row:first-child, .items.inner2 > .row:nth-child(-n+2){border-top:0}
 .name{font-size:1.3rem; font-weight:600; line-height:1.22; overflow-wrap:anywhere}
-.bowl .name{font-size:1.45rem}
+/* Món cháo (cột “tô cháo”): chữ to hơn hẳn cho người lớn tuổi dễ đọc */
+.bowl .name{font-size:1.85rem; font-weight:700; line-height:1.18}
+.bowl .sub{font-size:1.2rem}
 .sub{font-size:1rem; opacity:.8; font-weight:400; margin-top:.1rem; overflow-wrap:anywhere}
 
 /* Món không có giá đứng liền nhau: xếp gọn 2 cột */
@@ -116,7 +124,7 @@ body.idle, body.idle *{cursor:none !important}
   background:var(--pumpkin); color:var(--pumpkin-ink);
   padding:.1rem .7rem; border-radius:999px; white-space:nowrap;
 }
-.bowl .price{font-size:1.42rem}
+.bowl .price{font-size:1.7rem}
 .price .pl{font-weight:600; font-size:.8em; opacity:.8; margin-right:.2em}
 
 /* Nhãn */

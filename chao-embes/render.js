@@ -171,11 +171,13 @@ function itemRow(item, withLabels) {
   return row;
 }
 
-function groupBlock(group, { inner2, first, inBowl }) {
-  // Nhóm không tên = món lẻ của khối: không có tiêu đề
+function groupBlock(group, { inner2, first, inBowl, prevLabels = null }) {
+  // Nhóm không tên = món lẻ của khối: không có tiêu đề, nối tiếp ngay dưới nhóm trước
   const loose = group.name == null;
   const sec = el("section", loose ? "group loose" : "group");
   const labels = sharedLabels(group.items);
+  // Món lẻ cùng nhãn giá với nhóm ngay trên: không lặp lại hàng nhãn (“Nhỏ / Lớn”)
+  const showLabels = labels && !(loose && prevLabels && labels.join("/") === prevLabels.join("/"));
 
   const head = el("div", loose ? "ghead only-labels" : "ghead");
   if (!loose) {
@@ -183,7 +185,7 @@ function groupBlock(group, { inner2, first, inBowl }) {
     if (first && inBowl) h2.appendChild(steamIcon());
     head.appendChild(h2);
   }
-  if (labels) head.appendChild(el("span", "plabels", labels.join(" / ")));
+  if (showLabels) head.appendChild(el("span", "plabels", labels.join(" / ")));
   if (head.childNodes.length) sec.appendChild(head);
   if (group.note) sec.appendChild(el("p", "gnote", group.note));
 
@@ -236,9 +238,11 @@ function buildBoard(board, shop, menu, option) {
         if (b.n != null) host.dataset.block = String(b.n);
         col.appendChild(host);
       }
+      let prevLabels = null;
       for (const gi of b.groups) {
         const g = menu.groups[gi];
-        host.appendChild(groupBlock(g, { inner2: option.inner2 && g.items.length >= 6, first: t === 0, inBowl: bowl }));
+        host.appendChild(groupBlock(g, { inner2: option.inner2 && g.items.length >= 6, first: t === 0, inBowl: bowl, prevLabels }));
+        prevLabels = sharedLabels(g.items);
         t++;
       }
     }
