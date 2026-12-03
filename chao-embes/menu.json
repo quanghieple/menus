@@ -1,11 +1,12 @@
 {
-  "version": 5,
-  "updated_at": "2026-12-01T22:25:40+07:00",
+  "version": 6,
+  "updated_at": "2026-12-03T19:56:29+07:00",
   "title": "Menu thứ Tư",
   "groups": [
     {
       "id": "chao-cao-cap",
       "name": "Cháo hạt cao cấp",
+      "block": 1,
       "items": [
         {
           "name": "Sườn non hầm ngũ đậu",
@@ -40,6 +41,7 @@
     {
       "id": "chao-dinh-duong",
       "name": "Cháo dinh dưỡng",
+      "block": 1,
       "items": [
         {
           "name": "Thăn heo, thăn bò hoặc cá hấp đậu",
@@ -58,8 +60,29 @@
       ]
     },
     {
+      "id": "mon-le-1",
+      "block": 1,
+      "items": [
+        {
+          "name": "Nui mềm thịt trứng",
+          "prices": [
+            {
+              "value": 15000,
+              "label": "Nhỏ"
+            },
+            {
+              "value": 20000,
+              "label": "Lớn"
+            }
+          ],
+          "tags": []
+        }
+      ]
+    },
+    {
       "id": "mon-an",
       "name": "Món ăn",
+      "block": 2,
       "items": [
         {
           "name": "Bánh bao gạo lứt gà nấm",
@@ -85,26 +108,13 @@
           "name": "Mì trộn spaghetti",
           "prices": [],
           "tags": []
-        },
-        {
-          "name": "Nui mềm thịt trứng",
-          "prices": [
-            {
-              "value": 15000,
-              "label": "Nhỏ"
-            },
-            {
-              "value": 20000,
-              "label": "Lớn"
-            }
-          ],
-          "tags": []
         }
       ]
     },
     {
       "id": "sua-hat",
       "name": "Sữa hạt",
+      "block": 3,
       "items": [
         {
           "name": "Sữa hạnh nhân cacao",
