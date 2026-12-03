@@ -4,6 +4,7 @@
   --bowl:#1E3A2A; --bowl-ink:#F7F3E3; --bowl-muted:#B9D3BE; --bowl-line:rgba(255,255,255,.2);
   --pumpkin:#F2A531; --pumpkin-ink:#2A1A00; --pumpkin-soft:#FCEBCB;
   --berry:#C2416B; --berry-ink:#FFFFFF; --berry-soft:#FBE3EA; --berry-soft-ink:#5A1530;
+  --group:#A84A00; --bowl-group:#F2A531;
   color-scheme:light;
 }
 @media (prefers-color-scheme: dark){
@@ -12,6 +13,7 @@
     --bowl:#0B1611; --bowl-ink:#F7F3E3; --bowl-muted:#9FBCA6;
     --pumpkin-soft:#3A2C12;
     --berry:#F07AA0; --berry-ink:#2A0A16; --berry-soft:#3A1F2A; --berry-soft-ink:#FBDDE7;
+    --group:#F2A531;
     color-scheme:dark;
   }
 }
@@ -20,6 +22,7 @@
   --bowl:#0B1611; --bowl-ink:#F7F3E3; --bowl-muted:#9FBCA6;
   --pumpkin-soft:#3A2C12;
   --berry:#F07AA0; --berry-ink:#2A0A16; --berry-soft:#3A1F2A; --berry-soft-ink:#FBDDE7;
+  --group:#F2A531;
   color-scheme:dark;
 }
 
@@ -90,8 +93,9 @@ body.idle, body.idle *{cursor:none !important}
 /* Nhóm món */
 .ghead{display:flex; align-items:flex-end; gap:.8rem; margin-bottom:.35rem}
 .ghead.only-labels{justify-content:flex-end; margin-bottom:.15rem}
-.ghead h2{margin:0; font-size:2rem; line-height:1; font-weight:800; flex:1; min-width:0; display:flex; align-items:flex-end}
-.bowl .ghead h2{font-size:2.3rem}
+/* Tên nhóm khác màu tên món để dễ phân biệt */
+.ghead h2{margin:0; font-size:2rem; line-height:1; font-weight:800; color:var(--group); flex:1; min-width:0; display:flex; align-items:flex-end}
+.bowl .ghead h2{font-size:2.3rem; color:var(--bowl-group)}
 .plabels{font-size:.95rem; font-weight:600; color:var(--muted); white-space:nowrap; padding:0 .7rem}
 .bowl .plabels{color:var(--bowl-muted); font-size:1.15rem}
 .gnote{margin:0 0 .3rem; font-size:1rem; color:var(--muted)}
