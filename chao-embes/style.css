@@ -81,6 +81,11 @@ body.idle, body.idle *{cursor:none !important}
   border-radius:.5rem; padding:.6rem .9rem;
 }
 
+/* Khối chỉ có món lẻ: bỏ thẻ nền, món nằm thẳng trên nền trang */
+.panel.only-loose{background:transparent; border-color:transparent; padding:0}
+.panel.only-loose .group.loose .items > .row:first-child, .panel.only-loose .list{border-top:0}
+.panel.only-loose .row.is-special{margin:0}
+
 /* Nhiều nhóm trong một thẻ */
 .panel .group + .group{border-top:1px solid var(--line); margin-top:.5rem; padding-top:.5rem}
 
@@ -115,6 +120,8 @@ body.idle, body.idle *{cursor:none !important}
 .items > .list:first-child{border-top:0}
 .list .row{grid-template-columns:minmax(0,1fr); align-content:start}
 .list .row:nth-child(-n+2){border-top:0}
+/* Chỉ một món không giá: dùng cả chiều ngang, tên không bị gãy dòng */
+.list:has(> .row:only-child){grid-template-columns:minmax(0,1fr)}
 
 /* Ô giá */
 .price{

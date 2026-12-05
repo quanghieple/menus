@@ -53,9 +53,17 @@ export function sharedPrices(items) {
   return items.every((it) => key(it) === first) ? items[0].prices : null;
 }
 
-/** Món có từ 3 mức giá, mức nào cũng có nhãn: giá xếp dọc dưới tên, mỗi dòng “nhãn ... giá”. */
+/** Nhãn cỡ (Nhỏ/Vừa/Lớn…): giá gọn trên một dòng “15k / 20k”, nhãn hiện ở tiêu đề nhóm. */
+const SIZE_LABELS = new Set(["nho", "vua", "lon", "s", "m", "l", "size s", "size m", "size l"]);
+const labelKey = (s) => (s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").toLowerCase().trim();
+
+/**
+ * Giá xếp dọc dưới tên, mỗi dòng “nhãn ... giá”: món có từ 3 mức giá có nhãn,
+ * hoặc từ 2 mức giá có nhãn mà không phải nhãn cỡ (ví dụ đồ uống Ly / Chai).
+ */
 export function stackedPrices(prices) {
-  return prices.length >= 3 && prices.every((p) => (p.label ?? "").trim());
+  if (prices.length < 2 || !prices.every((p) => (p.label ?? "").trim())) return false;
+  return prices.length >= 3 || !prices.every((p) => SIZE_LABELS.has(labelKey(p.label)));
 }
 
 /** Chuỗi giá của một món. Trả "" nếu món không có giá. */
@@ -256,6 +264,8 @@ function buildBoard(board, shop, menu, option) {
       if (!bowl) {
         host = el("div", "panel");
         if (b.n != null) host.dataset.block = String(b.n);
+        // Khối chỉ có món lẻ (không có tiêu đề nhóm): không cần thẻ nền
+        if (b.groups.every((gi) => menu.groups[gi].name == null)) host.classList.add("only-loose");
         col.appendChild(host);
       }
       let prevLabels = null;
