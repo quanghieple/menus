@@ -10,9 +10,15 @@ const RETRY_FIRST_MS = 10_000;
 // Số cột cố định để bố cục giữ nguyên giữa các ngày; chỉ thêm cột khi menu quá dài không vừa.
 const PREFERRED_COLS = { landscape: 2, portrait: 1 };
 // Cột “tô cháo” rộng hơn các cột khác để tên cháo ít xuống dòng
-const BOWL_FR = 1.3;
+const BOWL_FR = 2.4;
 // Tên cháo được phóng to thêm tối đa bao nhiêu lần so với cỡ gốc, nếu còn chỗ
-const BN_MAX = 1.7;
+const BN_MAX = 2.4;
+// Nhóm cháo chung giá có từ ngần này món: thử xếp món thành 2 cột để bớt khoảng trống bên phải tên ngắn
+const SPLIT_MIN_ITEMS = 4;
+// Tên cháo luôn nằm trên một dòng (dễ đọc lướt); chỉ cho xuống dòng khi tên quá dài dù chữ ở cỡ gốc
+const BOWL_ONE_LINE = true;
+// Khoảng cách giữa các món cháo được giãn tối đa bao nhiêu lần để lấp chỗ trống
+const RP_MAX = 4;
 
 // ---------- Hàm thuần (có test) ----------
 
@@ -34,6 +40,17 @@ export function sharedLabels(items) {
     else if (shared !== key) return null;
   }
   return shared === null ? null : shared.split("\u0000");
+}
+
+/**
+ * Giá chung của nhóm (từ 2 món trở lên): mọi món đều có giá và giống hệt nhau (cùng mức, cùng nhãn) thì trả mảng giá đó,
+ * ngược lại null. Có giá chung thì giá hiện một lần ở tiêu đề nhóm, các món không có ô giá riêng.
+ */
+export function sharedPrices(items) {
+  if (items.length < 2 || items.some((it) => !it.prices.length)) return null;
+  const key = (it) => JSON.stringify(it.prices.map((p) => [p.value, (p.label ?? "").trim()]));
+  const first = key(items[0]);
+  return items.every((it) => key(it) === first) ? items[0].prices : null;
 }
 
 /** Chuỗi giá của một món. Trả "" nếu món không có giá. */
@@ -130,25 +147,17 @@ function el(tag, cls, text) {
   return e;
 }
 
-function steamIcon() {
-  const ns = "http://www.w3.org/2000/svg";
-  const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("class", "steam");
-  svg.setAttribute("viewBox", "0 0 40 40");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "3");
-  svg.setAttribute("stroke-linecap", "round");
-  svg.setAttribute("aria-hidden", "true");
-  for (const x of [12, 22, 32]) {
-    const p = document.createElementNS(ns, "path");
-    p.setAttribute("d", `M${x} 34c-4-5 4-8 0-14s4-9 0-14`);
-    svg.appendChild(p);
-  }
-  return svg;
+function priceBadge(prices, withLabels, cls = "price") {
+  const price = el("span", cls);
+  prices.forEach((p, i) => {
+    if (i) price.appendChild(document.createTextNode(" / "));
+    if (withLabels && p.label) price.appendChild(el("span", "pl", p.label));
+    price.appendChild(document.createTextNode(formatPrice(p.value)));
+  });
+  return price;
 }
 
-function itemRow(item, withLabels) {
+function itemRow(item, withLabels, showPrice = true) {
   const tags = item.tags ?? [];
   const row = el("div", "row");
   if (tags.includes("het")) row.classList.add("is-out");
@@ -163,42 +172,38 @@ function itemRow(item, withLabels) {
   if (item.desc) txt.appendChild(el("div", "sub", item.desc));
   row.appendChild(txt);
 
-  if (item.prices.length) {
-    const price = el("span", "price");
-    item.prices.forEach((p, i) => {
-      if (i) price.appendChild(document.createTextNode(" / "));
-      if (withLabels && p.label) price.appendChild(el("span", "pl", p.label));
-      price.appendChild(document.createTextNode(formatPrice(p.value)));
-    });
-    row.appendChild(price);
-  }
+  if (showPrice && item.prices.length) row.appendChild(priceBadge(item.prices, withLabels));
+  else if (!showPrice) row.classList.add("no-price");
   return row;
 }
 
-function groupBlock(group, { inner2, first, inBowl, prevLabels = null }) {
+function groupBlock(group, { inner2, prevLabels = null }) {
   // Nhóm không tên = món lẻ của khối: không có tiêu đề, nối tiếp ngay dưới nhóm trước
   const loose = group.name == null;
   const sec = el("section", loose ? "group loose" : "group");
   const labels = sharedLabels(group.items);
+  // Cả nhóm chung một giá: hiện giá một lần ở tiêu đề, các món không có ô giá để tên món rộng hơn
+  const shared = sharedPrices(group.items);
+  if (shared) sec.classList.add("shared");
   // Món lẻ cùng nhãn giá với nhóm ngay trên: không lặp lại hàng nhãn (“Nhỏ / Lớn”)
-  const showLabels = labels && !(loose && prevLabels && labels.join("/") === prevLabels.join("/"));
+  const showLabels = !shared && labels && !(loose && prevLabels && labels.join("/") === prevLabels.join("/"));
 
   const head = el("div", loose ? "ghead only-labels" : "ghead");
   if (!loose) {
     const h2 = el("h2", "display", group.name);
-    if (first && inBowl) h2.appendChild(steamIcon());
     head.appendChild(h2);
   }
-  if (showLabels) head.appendChild(el("span", "plabels", labels.join(" / ")));
+  if (shared) head.appendChild(priceBadge(shared, false, "price gprice")); // giá chung: chỉ số, không nhãn Nhỏ/Lớn
+  else if (showLabels) head.appendChild(el("span", "plabels", labels.join(" / ")));
   if (head.childNodes.length) sec.appendChild(head);
   if (group.note) sec.appendChild(el("p", "gnote", group.note));
 
   const items = el("div", inner2 ? "items inner2" : "items");
   let list = null;
   for (const item of group.items) {
-    const row = itemRow(item, !labels);
+    const row = itemRow(item, !labels, !shared);
     // Món không giá đứng liền nhau thì gom vào lưới 2 cột cho gọn
-    if (!inner2 && !item.prices.length) {
+    if (!inner2 && !shared && !item.prices.length) {
       if (!list) items.appendChild((list = el("div", "list")));
       list.appendChild(row);
     } else {
@@ -214,18 +219,11 @@ function buildBoard(board, shop, menu, option) {
   board.replaceChildren();
   board.style.gridTemplateRows = "";
 
+  // Đầu trang tối giản (tên quán + tiêu đề menu), không hiện SĐT/địa chỉ để dành chỗ cho món.
+  // Nhiều cột: nằm đầu cột cuối, để cột cháo cao hết màn hình.
   const top = el("header", "top");
-  const brand = el("div", "brand");
-  brand.appendChild(el("h1", "display", shop.name));
-  brand.appendChild(el("p", "", menu.title));
-  top.appendChild(brand);
-  if (shop.phone || shop.address) {
-    const contact = el("div", "contact");
-    if (shop.phone) contact.appendChild(el("div", "phone display", `📞 ${shop.phone}`));
-    if (shop.address) contact.appendChild(el("div", "addr", `🏡 ${shop.address}`));
-    top.appendChild(contact);
-  }
-  board.appendChild(top);
+  top.appendChild(el("h1", "display", shop.name));
+  top.appendChild(el("p", "", menu.title));
 
   // option.columns: mỗi cột là danh sách khối, mỗi khối { n, groups }.
   // Cột đầu là “tô cháo” nền đậm chứa thẳng các nhóm; ở các cột khác mỗi khối là một thẻ sáng.
@@ -238,7 +236,6 @@ function buildBoard(board, shop, menu, option) {
     const bowl = c === 0;
     const col = el("div", bowl ? "col bowl" : "col");
     if (bowl && blocks.length === 1 && blocks[0].n != null) col.dataset.block = String(blocks[0].n);
-    let t = 0;
     for (const b of blocks) {
       let host = col;
       if (!bowl) {
@@ -249,15 +246,18 @@ function buildBoard(board, shop, menu, option) {
       let prevLabels = null;
       for (const gi of b.groups) {
         const g = menu.groups[gi];
-        host.appendChild(groupBlock(g, { inner2: option.inner2 && g.items.length >= 6, first: t === 0, inBowl: bowl, prevLabels }));
+        host.appendChild(groupBlock(g, { inner2: option.inner2 && g.items.length >= 6, prevLabels }));
         prevLabels = sharedLabels(g.items);
-        t++;
       }
     }
     grid.appendChild(col);
     lastCol = col;
   });
   board.appendChild(grid);
+  if (option.columns.length > 1) lastCol.prepend(top);
+  else board.prepend(top);
+  const rows = ["minmax(0,1fr)"];
+  if (option.columns.length === 1) rows.unshift("auto");
 
   if (menu.notes && menu.notes.length) {
     const notes = el("ul", "notes");
@@ -265,10 +265,11 @@ function buildBoard(board, shop, menu, option) {
     // Nhiều cột: ghi chú nằm cuối cột cuối; một cột: nằm dưới cùng trang
     if (option.columns.length > 1) lastCol.appendChild(notes);
     else {
-      board.style.gridTemplateRows = "auto minmax(0,1fr) auto";
+      rows.push("auto");
       board.appendChild(notes);
     }
   }
+  board.style.gridTemplateRows = rows.join(" ");
 }
 
 // ---------- Tự chọn bố cục và cỡ chữ cho vừa khung ----------
@@ -327,19 +328,61 @@ function setBn(board, bn) {
   board.style.setProperty("--bn", bn.toFixed(3));
 }
 
-/** Giữ cỡ chữ chung, phóng to riêng tên cháo hết mức còn vừa khung. */
+function bowlOneLine(board) {
+  for (const n of board.querySelectorAll(".bowl .name")) {
+    if (n.getClientRects().length && n.offsetHeight > parseFloat(getComputedStyle(n).lineHeight) * 1.5) return false;
+  }
+  return true;
+}
+
+/** Giữ cỡ chữ chung, phóng to riêng tên cháo hết mức còn vừa khung (và còn một dòng nếu được). */
 function bestBn(board) {
+  setBn(board, 1);
+  const oneLine = BOWL_ONE_LINE && bowlOneLine(board);
+  const ok = (b) => fits(b) && (!oneLine || bowlOneLine(b));
   let lo = 1;
   let hi = BN_MAX;
   setBn(board, hi);
-  if (fits(board)) return hi;
+  if (ok(board)) return hi;
   for (let i = 0; i < 8; i++) {
     const mid = (lo + hi) / 2;
     setBn(board, mid);
-    if (fits(board)) lo = mid;
+    if (ok(board)) lo = mid;
     else hi = mid;
   }
   return lo;
+}
+
+/**
+ * Nhóm cháo chung giá, nhiều món: xếp 2 cột nếu tên cháo vẫn to ít nhất như khi xếp 1 cột
+ * (tên ngắn thì 2 cột lấp khoảng trống; tên dài phải xuống dòng thì giữ 1 cột).
+ */
+function bestSplitBn(board) {
+  let bn = bestBn(board);
+  const lists = [...board.querySelectorAll(".bowl .group.shared > .items:not(.inner2)")].filter((l) => l.children.length >= SPLIT_MIN_ITEMS);
+  for (const list of lists) {
+    list.classList.add("inner2");
+    const bn2 = bestBn(board);
+    if (bn2 >= bn * 0.98) bn = bn2;
+    else list.classList.remove("inner2");
+  }
+  return bn;
+}
+
+/** Cột cháo còn trống (tên đã to hết mức một dòng): giãn khoảng cách giữa các món cho đều cột. */
+function fillRowGap(board) {
+  const set = (v) => board.style.setProperty("--rp", v.toFixed(3));
+  let lo = 1;
+  let hi = RP_MAX;
+  set(hi);
+  if (fits(board)) return;
+  for (let i = 0; i < 8; i++) {
+    const mid = (lo + hi) / 2;
+    set(mid);
+    if (fits(board)) lo = mid;
+    else hi = mid;
+  }
+  set(lo);
 }
 
 function render(board, shop, menu) {
@@ -349,6 +392,7 @@ function render(board, shop, menu) {
   const results = [];
   const options = layoutOptions(menu, orientation);
   setBn(board, 1);
+  board.style.setProperty("--rp", "1");
   for (const option of options) {
     buildBoard(board, shop, menu, option);
     results.push({ option, k: bestK(board) });
@@ -357,7 +401,8 @@ function render(board, shop, menu) {
   const best = pickLayout(results, preferred);
   buildBoard(board, shop, menu, best.option);
   setK(Math.max(best.k, K_MIN));
-  setBn(board, best.k >= K_MIN ? bestBn(board) : 1);
+  setBn(board, best.k >= K_MIN ? bestSplitBn(board) : 1);
+  if (best.k >= K_MIN) fillRowGap(board);
   document.title = `${menu.title} · ${shop.name}`;
   scale(board);
 }

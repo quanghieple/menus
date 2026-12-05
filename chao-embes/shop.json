@@ -2,7 +2,7 @@
   "name": "Tiệm Cháo EmBes",
   "phone": "0824 556 678",
   "address": "Cạnh Trường Mầm non Tu Tra",
-  "orientation": "portrait",
+  "orientation": "landscape",
   "slug": "chao-embes",
-  "design_version": 7
+  "design_version": 8
 }
