@@ -93,8 +93,6 @@ body.idle, body.idle *{cursor:none !important}
 .bowl .ghead h2{font-size:calc(1.9rem * (1 + (var(--bn, 1) - 1) * .85)); color:var(--bowl-group)}
 .plabels{font-size:.95rem; font-weight:600; color:var(--muted); white-space:nowrap; padding:0 .7rem}
 .bowl .plabels{color:var(--bowl-muted); font-size:1.1rem}
-.gnote{margin:0 0 .3rem; font-size:1rem; color:var(--muted)}
-.bowl .gnote{color:var(--bowl-muted)}
 
 .items{display:flex; flex-direction:column}
 .items.inner2{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:1.4rem}
@@ -110,8 +108,6 @@ body.idle, body.idle *{cursor:none !important}
 /* Giãn cách rõ giữa các món cháo để đọc từ xa không bị dính dòng */
 /* --rp do render.js tăng để chia đều chỗ trống còn lại của cột cháo */
 .bowl .row{padding:calc(.6rem * var(--rp, 1)) 0; border-top:2px solid var(--bowl-line)}
-.bowl .sub{font-size:1.2rem}
-.sub{font-size:1rem; opacity:.8; font-weight:400; margin-top:.1rem; overflow-wrap:anywhere}
 
 /* Món không có giá đứng liền nhau: xếp gọn 2 cột */
 .list{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); column-gap:1.4rem; border-top:1px dashed var(--line)}
@@ -132,6 +128,11 @@ body.idle, body.idle *{cursor:none !important}
 .ghead .gprice{flex:none; align-self:center}
 .bowl .ghead .gprice{font-size:calc(1.7rem * (1 + (var(--bn, 1) - 1) * .6))}
 .row.no-price{grid-template-columns:minmax(0,1fr)}
+/* Món nhiều mức giá: tên ở trên, mỗi mức giá một dòng “nhãn ... giá” */
+.row.stacked{grid-template-columns:minmax(0,1fr); gap:.3rem}
+.plist{display:flex; flex-direction:column; gap:.25rem}
+.pline{display:flex; align-items:center; justify-content:space-between; gap:.8rem; padding-left:.2rem}
+.plabel{font-size:1.15rem; font-weight:600; min-width:0; overflow-wrap:anywhere}
 /* Nhóm cháo chung giá xếp 2 cột: vạch ngăn giữa hai cột */
 .bowl .items.inner2{column-gap:1.2rem}
 .bowl .items.inner2 > .row:nth-child(even){border-left:2px solid var(--bowl-line); padding-left:1.2rem}

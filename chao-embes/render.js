@@ -53,6 +53,11 @@ export function sharedPrices(items) {
   return items.every((it) => key(it) === first) ? items[0].prices : null;
 }
 
+/** Món có từ 3 mức giá, mức nào cũng có nhãn: giá xếp dọc dưới tên, mỗi dòng “nhãn ... giá”. */
+export function stackedPrices(prices) {
+  return prices.length >= 3 && prices.every((p) => (p.label ?? "").trim());
+}
+
 /** Chuỗi giá của một món. Trả "" nếu món không có giá. */
 export function priceText(prices, withLabels) {
   return prices
@@ -169,10 +174,19 @@ function itemRow(item, withLabels, showPrice = true) {
   if (tags.includes("het")) name.appendChild(el("span", "tag out", "Hết"));
   name.appendChild(document.createTextNode(item.name));
   txt.appendChild(name);
-  if (item.desc) txt.appendChild(el("div", "sub", item.desc));
   row.appendChild(txt);
 
-  if (showPrice && item.prices.length) row.appendChild(priceBadge(item.prices, withLabels));
+  if (showPrice && stackedPrices(item.prices)) {
+    row.classList.add("stacked");
+    const list = el("div", "plist");
+    for (const p of item.prices) {
+      const line = el("div", "pline");
+      line.appendChild(el("span", "plabel", p.label.trim()));
+      line.appendChild(el("span", "price", formatPrice(p.value)));
+      list.appendChild(line);
+    }
+    row.appendChild(list);
+  } else if (showPrice && item.prices.length) row.appendChild(priceBadge(item.prices, withLabels));
   else if (!showPrice) row.classList.add("no-price");
   return row;
 }
@@ -186,7 +200,9 @@ function groupBlock(group, { inner2, prevLabels = null }) {
   const shared = sharedPrices(group.items);
   if (shared) sec.classList.add("shared");
   // Món lẻ cùng nhãn giá với nhóm ngay trên: không lặp lại hàng nhãn (“Nhỏ / Lớn”)
-  const showLabels = !shared && labels && !(loose && prevLabels && labels.join("/") === prevLabels.join("/"));
+  // Món giá xếp dọc đã có nhãn trên từng dòng: không cần hàng nhãn ở tiêu đề
+  const allStacked = group.items.every((it) => !it.prices.length || stackedPrices(it.prices));
+  const showLabels = !shared && !allStacked && labels && !(loose && prevLabels && labels.join("/") === prevLabels.join("/"));
 
   const head = el("div", loose ? "ghead only-labels" : "ghead");
   if (!loose) {
@@ -196,7 +212,6 @@ function groupBlock(group, { inner2, prevLabels = null }) {
   if (shared) head.appendChild(priceBadge(shared, false, "price gprice")); // giá chung: chỉ số, không nhãn Nhỏ/Lớn
   else if (showLabels) head.appendChild(el("span", "plabels", labels.join(" / ")));
   if (head.childNodes.length) sec.appendChild(head);
-  if (group.note) sec.appendChild(el("p", "gnote", group.note));
 
   const items = el("div", inner2 ? "items inner2" : "items");
   let list = null;
@@ -295,7 +310,7 @@ function layoutOptions(menu, orientation) {
     arrangements.push(...blockArrangements(blocks, orientation));
   } else {
     // Chưa chia khối: tự chia nhóm vào cột, cột đầu là một khối, mỗi nhóm ở cột khác là một khối
-    const weights = menu.groups.map((g) => g.items.length + 2 + (g.note ? 0.6 : 0));
+    const weights = menu.groups.map((g) => g.items.length + 2);
     for (let cols = 1; cols <= Math.min(4, menu.groups.length); cols++) {
       arrangements.push(partition(weights, cols).map((idxs, c) => (c === 0 ? [{ n: null, groups: idxs }] : idxs.map((gi) => ({ n: null, groups: [gi] })))));
     }
