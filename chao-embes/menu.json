@@ -1,6 +1,6 @@
 {
-  "version": 12,
-  "updated_at": "2026-12-05T20:32:10+07:00",
+  "version": 13,
+  "updated_at": "2026-12-05T20:38:44+07:00",
   "title": "Menu Chủ Nhật",
   "groups": [
     {
@@ -51,8 +51,7 @@
       ]
     },
     {
-      "id": "mon-an",
-      "name": "Món ăn",
+      "id": "mon-le-2",
       "block": 2,
       "items": [
         {
