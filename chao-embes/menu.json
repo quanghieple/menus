@@ -1,6 +1,6 @@
 {
-  "version": 13,
-  "updated_at": "2026-12-05T20:38:44+07:00",
+  "version": 14,
+  "updated_at": "2026-12-05T20:48:26+07:00",
   "title": "Menu Chủ Nhật",
   "groups": [
     {
@@ -44,8 +44,51 @@
       "block": 1,
       "items": [
         {
-          "name": "Thăn heo, thăn bò, lươn hoặc ếch",
-          "prices": [],
+          "name": "Thăn heo",
+          "prices": [
+            {
+              "value": 15000
+            },
+            {
+              "value": 20000
+            }
+          ],
+          "tags": []
+        },
+        {
+          "name": "Thăn bò",
+          "prices": [
+            {
+              "value": 15000
+            },
+            {
+              "value": 20000
+            }
+          ],
+          "tags": []
+        },
+        {
+          "name": "Lươn",
+          "prices": [
+            {
+              "value": 15000
+            },
+            {
+              "value": 20000
+            }
+          ],
+          "tags": []
+        },
+        {
+          "name": "Ếch",
+          "prices": [
+            {
+              "value": 15000
+            },
+            {
+              "value": 20000
+            }
+          ],
           "tags": []
         }
       ]
