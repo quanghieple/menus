@@ -1,6 +1,6 @@
 {
-  "version": 14,
-  "updated_at": "2026-12-05T20:48:26+07:00",
+  "version": 15,
+  "updated_at": "2026-12-05T21:31:03+07:00",
   "title": "Menu Chủ Nhật",
   "groups": [
     {
@@ -98,7 +98,7 @@
       "block": 2,
       "items": [
         {
-          "name": "Bánh bao gạo nứt",
+          "name": "Bánh bao gạo lứt",
           "prices": [],
           "tags": [
             "dac-biet"
