@@ -1,7 +1,7 @@
 {
-  "version": 11,
-  "updated_at": "2026-12-05T19:55:41+07:00",
-  "title": "Menu thứ Sáu",
+  "version": 12,
+  "updated_at": "2026-12-05T20:32:10+07:00",
+  "title": "Menu Chủ Nhật",
   "groups": [
     {
       "id": "chao-cao-cap",
@@ -9,21 +9,21 @@
       "block": 1,
       "items": [
         {
-          "name": "Tôm sốt mướp mix đậu lăng đỏ",
+          "name": "Cá thu sốt măng tây bơ tỏi mix hạt",
           "prices": [
             {
-              "value": 20000,
+              "value": 25000,
               "label": "Nhỏ"
             },
             {
-              "value": 25000,
+              "value": 30000,
               "label": "Lớn"
             }
           ],
           "tags": []
         },
         {
-          "name": "Gà ác hầm sen tươi, đậu xanh",
+          "name": "Bồ câu tiềm hạt sen, táo đỏ",
           "prices": [
             {
               "value": 20000,
@@ -44,51 +44,8 @@
       "block": 1,
       "items": [
         {
-          "name": "Thăn heo",
-          "prices": [
-            {
-              "value": 15000
-            },
-            {
-              "value": 20000
-            }
-          ],
-          "tags": []
-        },
-        {
-          "name": "Thăn bò",
-          "prices": [
-            {
-              "value": 15000
-            },
-            {
-              "value": 20000
-            }
-          ],
-          "tags": []
-        },
-        {
-          "name": "Tim heo",
-          "prices": [
-            {
-              "value": 15000
-            },
-            {
-              "value": 20000
-            }
-          ],
-          "tags": []
-        },
-        {
-          "name": "Lươn",
-          "prices": [
-            {
-              "value": 15000
-            },
-            {
-              "value": 20000
-            }
-          ],
+          "name": "Thăn heo, thăn bò, lươn hoặc ếch",
+          "prices": [],
           "tags": []
         }
       ]
@@ -99,18 +56,11 @@
       "block": 2,
       "items": [
         {
-          "name": "Nui mềm thịt trứng",
-          "prices": [
-            {
-              "value": 15000,
-              "label": "Nhỏ"
-            },
-            {
-              "value": 20000,
-              "label": "Lớn"
-            }
-          ],
-          "tags": []
+          "name": "Bánh bao gạo nứt",
+          "prices": [],
+          "tags": [
+            "dac-biet"
+          ]
         }
       ]
     },
@@ -120,7 +70,7 @@
       "block": 3,
       "items": [
         {
-          "name": "Sữa maca bí đỏ sen tươi",
+          "name": "Sữa hạt điều bắp ngọt cốt dừa",
           "prices": [
             {
               "value": 18000,
@@ -129,20 +79,18 @@
             {
               "value": 23000,
               "label": "Chai"
-            },
-            {
-              "value": 45000,
-              "label": "2 chai"
             }
           ],
-          "tags": [],
-          "desc": "Ly 270ml, chai 330ml"
+          "tags": [
+            "moi"
+          ],
+          "desc": "Ly giấy nóng 270ml, chai ấm 330ml"
         }
       ],
       "note": "Giá tùy loại hạt"
     }
   ],
   "notes": [
-    "Rau hôm nay: mồng tơi, bí đỏ, khoai mỡ."
+    "Rau củ hôm nay: rau ngót, cà rốt, khoai mỡ."
   ]
 }
