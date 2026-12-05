@@ -7,13 +7,30 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+<script>
+  // Tải style.css và render.js kèm tham số chống cache: khi design_version đổi, TV tải lại trang
+  // và phải nhận đúng file design mới (GitHub Pages và trình duyệt giữ cache khoảng 10 phút).
+  // render.js chạy sau khi CSS đã tải để tính cỡ chữ cho vừa màn hình.
+  (() => {
+    const t = Date.now();
+    const css = document.createElement("link");
+    css.rel = "stylesheet";
+    css.href = `style.css?t=${t}`;
+    const run = () => {
+      const s = document.createElement("script");
+      s.type = "module";
+      s.src = `render.js?t=${t}`;
+      document.body.appendChild(s);
+    };
+    css.onload = css.onerror = () => (document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", run) : run());
+    document.head.appendChild(css);
+  })();
+</script>
 </head>
 <body>
 <main class="board" id="board" aria-live="polite">
   <p class="loading">Đang tải menu…</p>
 </main>
 <button class="fs" id="fs" type="button" hidden>Toàn màn hình</button>
-<script type="module" src="render.js"></script>
 </body>
 </html>
