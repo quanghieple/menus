@@ -1,6 +1,6 @@
 {
-  "version": 10,
-  "updated_at": "2026-12-03T22:33:00+07:00",
+  "version": 11,
+  "updated_at": "2026-12-05T19:55:41+07:00",
   "title": "Menu thứ Sáu",
   "groups": [
     {
@@ -143,8 +143,6 @@
     }
   ],
   "notes": [
-    "Rau hôm nay: mồng tơi, bí đỏ, khoai mỡ.",
-    "Có cháo không gia vị, ít gia vị cho bé dưới 1 tuổi.",
-    "Dầu và gia vị dùng riêng, an toàn cho bé."
+    "Rau hôm nay: mồng tơi, bí đỏ, khoai mỡ."
   ]
 }
