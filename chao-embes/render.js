@@ -362,12 +362,27 @@ function render(board, shop, menu) {
   scale(board);
 }
 
+/**
+ * Co giãn khung cho vừa màn hình. Menu dọc trên màn hình ngang (TV ngang đặt dựng đứng, máy vẫn xuất hình ngang):
+ * xoay nội dung -90° để khi dựng TV lên thì chữ đứng thẳng (mép trên menu nằm ở cạnh trái màn hình).
+ */
+export function fitTransform(portrait, vw, vh) {
+  const [w, h] = portrait ? FRAME.portrait : FRAME.landscape;
+  if (portrait && vw > vh) {
+    // Sau khi xoay, khung chiếm h × w trên màn hình
+    const s = Math.min(vw / h, vh / w);
+    const left = Math.max(0, (vw - h * s) / 2);
+    const top = Math.max(0, (vh - w * s) / 2);
+    return `translate(${left}px, ${top + w * s}px) rotate(-90deg) scale(${s})`;
+  }
+  const s = Math.min(vw / w, vh / h);
+  const left = Math.max(0, (vw - w * s) / 2);
+  const top = Math.max(0, (vh - h * s) / 2);
+  return `translate(${left}px, ${top}px) scale(${s})`;
+}
+
 function scale(board) {
-  const [w, h] = board.classList.contains("portrait") ? FRAME.portrait : FRAME.landscape;
-  const s = Math.min(window.innerWidth / w, window.innerHeight / h);
-  const left = Math.max(0, (window.innerWidth - w * s) / 2);
-  const top = Math.max(0, (window.innerHeight - h * s) / 2);
-  board.style.transform = `translate(${left}px, ${top}px) scale(${s})`;
+  board.style.transform = fitTransform(board.classList.contains("portrait"), window.innerWidth, window.innerHeight);
 }
 
 // ---------- Tải dữ liệu và làm mới mỗi 60 giây ----------
