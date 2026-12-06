@@ -4,25 +4,26 @@
   --bowl:#1E3A2A; --bowl-ink:#F7F3E3; --bowl-muted:#B9D3BE; --bowl-line:rgba(255,255,255,.2);
   --pumpkin:#F2A531; --pumpkin-ink:#2A1A00; --pumpkin-soft:#FCEBCB;
   --berry:#C2416B; --berry-ink:#FFFFFF; --berry-soft:#FBE3EA; --berry-soft-ink:#5A1530;
-  --group:#A84A00; --bowl-group:#F2A531;
+  --group:#A84A00; --bowl-group:#F2A531; --special-bowl:rgba(242,165,49,.18);
   color-scheme:light;
 }
+/* Tối: tông dịu chống chói (TV đặt ngược sáng): nền xám xanh, chữ kem ngà, cam đất; tương phản chữ vẫn > 7:1 */
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
-    --bg:#132019; --ink:#E8F2E1; --muted:#A9C2AF; --panel:#1C2E23; --line:#2C4535;
-    --bowl:#0B1611; --bowl-ink:#F7F3E3; --bowl-muted:#9FBCA6;
-    --pumpkin-soft:#3A2C12;
-    --berry:#F07AA0; --berry-ink:#2A0A16; --berry-soft:#3A1F2A; --berry-soft-ink:#FBDDE7;
-    --group:#F2A531;
+    --bg:#1E2622; --ink:#D9D4C3; --muted:#9CA89F; --panel:#262F2A; --line:#3A463F;
+    --bowl:#171E1A; --bowl-ink:#DDD6C2; --bowl-muted:#97A69B; --bowl-line:rgba(255,255,255,.12);
+    --pumpkin:#C98A3A; --pumpkin-ink:#1E1408; --pumpkin-soft:#38301F;
+    --berry:#C9708C; --berry-ink:#1E0A12; --berry-soft:#33272C; --berry-soft-ink:#E3CCD3;
+    --group:#D69A4A; --bowl-group:#D69A4A; --special-bowl:rgba(201,138,58,.16);
     color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#132019; --ink:#E8F2E1; --muted:#A9C2AF; --panel:#1C2E23; --line:#2C4535;
-  --bowl:#0B1611; --bowl-ink:#F7F3E3; --bowl-muted:#9FBCA6;
-  --pumpkin-soft:#3A2C12;
-  --berry:#F07AA0; --berry-ink:#2A0A16; --berry-soft:#3A1F2A; --berry-soft-ink:#FBDDE7;
-  --group:#F2A531;
+  --bg:#1E2622; --ink:#D9D4C3; --muted:#9CA89F; --panel:#262F2A; --line:#3A463F;
+  --bowl:#171E1A; --bowl-ink:#DDD6C2; --bowl-muted:#97A69B; --bowl-line:rgba(255,255,255,.12);
+  --pumpkin:#C98A3A; --pumpkin-ink:#1E1408; --pumpkin-soft:#38301F;
+  --berry:#C9708C; --berry-ink:#1E0A12; --berry-soft:#33272C; --berry-soft-ink:#E3CCD3;
+  --group:#D69A4A; --bowl-group:#D69A4A; --special-bowl:rgba(201,138,58,.16);
   color-scheme:dark;
 }
 
@@ -169,7 +170,7 @@ body.idle, body.idle *{cursor:none !important}
   padding-left:.6rem; padding-right:.6rem; margin:0 -.6rem;
   border-top-color:transparent;
 }
-.bowl .row.is-special{background:rgba(242,165,49,.18)}
+.bowl .row.is-special{background:var(--special-bowl)}
 .row.is-special + .row{border-top-color:transparent}
 .row.is-special .name::before{content:"★ "; color:var(--pumpkin)}
 
