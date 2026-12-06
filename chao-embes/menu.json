@@ -1,7 +1,7 @@
 {
-  "version": 16,
-  "updated_at": "2026-12-06T20:34:02+07:00",
-  "title": "Menu Chủ Nhật",
+  "version": 17,
+  "updated_at": "2026-12-06T20:43:19+07:00",
+  "title": "Menu thứ Hai",
   "groups": [
     {
       "id": "chao-cao-cap",
@@ -10,21 +10,21 @@
       "display": "list",
       "items": [
         {
-          "name": "Cá thu sốt măng tây bơ tỏi mix hạt",
+          "name": "Tôm om bầu mix song hạt",
           "prices": [
             {
-              "value": 25000,
+              "value": 20000,
               "label": "Nhỏ"
             },
             {
-              "value": 30000,
+              "value": 25000,
               "label": "Lớn"
             }
           ],
           "tags": []
         },
         {
-          "name": "Bồ câu tiềm hạt sen, táo đỏ",
+          "name": "Thăn bò hầm hạt kiều mạch",
           "prices": [
             {
               "value": 20000,
@@ -58,7 +58,7 @@
           "tags": []
         },
         {
-          "name": "Thăn bò",
+          "name": "Tim heo",
           "prices": [
             {
               "value": 15000
@@ -82,7 +82,7 @@
           "tags": []
         },
         {
-          "name": "Ếch",
+          "name": "Gà ác",
           "prices": [
             {
               "value": 15000
@@ -110,33 +110,56 @@
       ]
     },
     {
+      "id": "mon-an",
+      "name": "Món ăn",
+      "block": 3,
+      "display": "list",
+      "items": [
+        {
+          "name": "Nui mềm thịt trứng",
+          "prices": [
+            {
+              "value": 15000,
+              "label": "Nhỏ"
+            },
+            {
+              "value": 20000,
+              "label": "Lớn"
+            }
+          ],
+          "tags": []
+        }
+      ]
+    },
+    {
       "id": "sua-hat",
       "name": "Sữa hạt",
-      "block": 3,
+      "block": 4,
       "display": "drink",
       "note": "Giá tùy loại hạt",
       "items": [
         {
-          "name": "Sữa hạt điều bắp ngọt cốt dừa",
+          "name": "Sữa hạt maca, củ dền, sen tươi",
           "prices": [
             {
               "value": 18000,
-              "label": "Ly"
+              "label": "Ly 270ml"
             },
             {
               "value": 23000,
-              "label": "Chai"
+              "label": "Chai 330ml"
+            },
+            {
+              "value": 45000,
+              "label": "2 chai"
             }
           ],
-          "tags": [
-            "moi"
-          ],
-          "desc": "Ly giấy nóng 270ml, chai ấm 330ml"
+          "tags": []
         }
       ]
     }
   ],
   "notes": [
-    "Rau củ hôm nay: rau ngót, cà rốt, khoai mỡ."
+    "Rau củ hôm nay: rau mồng tơi, bí đỏ, khoai lang."
   ]
 }
