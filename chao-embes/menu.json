@@ -1,12 +1,13 @@
 {
-  "version": 15,
-  "updated_at": "2026-12-05T21:31:03+07:00",
+  "version": 16,
+  "updated_at": "2026-12-06T20:34:02+07:00",
   "title": "Menu Chủ Nhật",
   "groups": [
     {
       "id": "chao-cao-cap",
       "name": "Cháo hạt cao cấp",
       "block": 1,
+      "display": "list",
       "items": [
         {
           "name": "Cá thu sốt măng tây bơ tỏi mix hạt",
@@ -42,6 +43,7 @@
       "id": "chao-dinh-duong",
       "name": "Cháo dinh dưỡng",
       "block": 1,
+      "display": "grid",
       "items": [
         {
           "name": "Thăn heo",
@@ -94,8 +96,9 @@
       ]
     },
     {
-      "id": "mon-le-2",
+      "id": "dac-biet",
       "block": 2,
+      "display": "names",
       "items": [
         {
           "name": "Bánh bao gạo lứt",
@@ -110,6 +113,8 @@
       "id": "sua-hat",
       "name": "Sữa hạt",
       "block": 3,
+      "display": "drink",
+      "note": "Giá tùy loại hạt",
       "items": [
         {
           "name": "Sữa hạt điều bắp ngọt cốt dừa",
@@ -128,8 +133,7 @@
           ],
           "desc": "Ly giấy nóng 270ml, chai ấm 330ml"
         }
-      ],
-      "note": "Giá tùy loại hạt"
+      ]
     }
   ],
   "notes": [
