@@ -1,23 +1,15 @@
 /* Tiệm Cháo EmBes: design màn hình TV. Nội dung lấy hoàn toàn từ menu.json và shop.json. */
+/* Nền sáng ấm, dùng cả ngày, không theo chế độ tối của trình duyệt: TV đặt đối diện trời,
+   nền tối như gương làm lộ bóng cửa sổ. Nền kem/be, cột cháo xanh rêu nhạt, chữ xanh rêu/nâu đậm. */
 :root{
-  --bg:#E4F0D8; --ink:#1E3A2A; --muted:#4D6B57; --panel:#FFFDF6; --line:#CFE2C1;
-  --bowl:#1E3A2A; --bowl-ink:#F7F3E3; --bowl-muted:#B9D3BE; --bowl-line:rgba(255,255,255,.2);
-  --pumpkin:#F2A531; --pumpkin-ink:#2A1A00; --pumpkin-soft:#FCEBCB;
-  --berry:#C2416B; --berry-ink:#FFFFFF; --berry-soft:#FBE3EA; --berry-soft-ink:#5A1530;
-  --group:#A84A00; --bowl-group:#F2A531; --special-bowl:rgba(242,165,49,.18);
+  --bg:#F1EBDC; --ink:#1F2E22; --muted:#5C5A46; --panel:#FFFBF1; --line:#E0D5BC;
+  --bowl:#DCE8CF; --bowl-ink:#1A2C1F; --bowl-muted:#4F6650; --bowl-line:rgba(30,58,42,.22);
+  --pumpkin:#EE9F33; --pumpkin-ink:#241500; --pumpkin-soft:#FBE6C2;
+  --berry:#B8385F; --berry-ink:#FFFFFF; --berry-soft:#F8E1E7; --berry-soft-ink:#561429;
+  --group:#9A4300; --bowl-group:#9A4300; --special-bowl:rgba(238,159,51,.25);
   color-scheme:light;
 }
-/* Tối: tông dịu chống chói (TV đặt ngược sáng): nền xám xanh, chữ kem ngà, cam đất; tương phản chữ vẫn > 7:1 */
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#1E2622; --ink:#D9D4C3; --muted:#9CA89F; --panel:#262F2A; --line:#3A463F;
-    --bowl:#171E1A; --bowl-ink:#DDD6C2; --bowl-muted:#97A69B; --bowl-line:rgba(255,255,255,.12);
-    --pumpkin:#C98A3A; --pumpkin-ink:#1E1408; --pumpkin-soft:#38301F;
-    --berry:#C9708C; --berry-ink:#1E0A12; --berry-soft:#33272C; --berry-soft-ink:#E3CCD3;
-    --group:#D69A4A; --bowl-group:#D69A4A; --special-bowl:rgba(201,138,58,.16);
-    color-scheme:dark;
-  }
-}
+/* Tông tối dịu: chỉ dùng khi đặt data-theme="dark" (không tự bật theo trình duyệt) */
 :root[data-theme="dark"]{
   --bg:#1E2622; --ink:#D9D4C3; --muted:#9CA89F; --panel:#262F2A; --line:#3A463F;
   --bowl:#171E1A; --bowl-ink:#DDD6C2; --bowl-muted:#97A69B; --bowl-line:rgba(255,255,255,.12);
