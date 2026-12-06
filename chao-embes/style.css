@@ -86,6 +86,7 @@ body.idle, body.idle *{cursor:none !important}
 .panel.only-loose{background:transparent; border-color:transparent; padding:0}
 .panel.only-loose .group.loose .items > .row:first-child, .panel.only-loose .list{border-top:0}
 .panel.only-loose .row.is-special{margin:0}
+.panel.only-loose .row.is-special + .row.is-special{margin-top:.35rem}
 
 /* Nhiều nhóm trong một thẻ */
 .panel .group + .group{border-top:1px solid var(--line); margin-top:.5rem; padding-top:.5rem}

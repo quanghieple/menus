@@ -7,6 +7,10 @@ const K_MIN = 0.45;
 const K_MAX = 1.4;
 const REFRESH_MS = 60_000;
 const RETRY_FIRST_MS = 10_000;
+// Khung giờ kiểm tra bản mới (giờ Việt Nam), lấy từ shop.reload_hours; mặc định 5h–6h
+const RELOAD_HOURS_DEFAULT = { from: 5, to: 6 };
+const RELOAD_TICK_MS = 60_000;
+const VN_OFFSET_MS = 7 * 3_600_000;
 // Số cột cố định để bố cục giữ nguyên giữa các ngày; chỉ thêm cột khi menu quá dài không vừa.
 const PREFERRED_COLS = { landscape: 2, portrait: 1 };
 // Cột “tô cháo” rộng hơn các cột khác để tên cháo ít xuống dòng
@@ -170,7 +174,7 @@ function priceBadge(prices, withLabels, cls = "price") {
   return price;
 }
 
-function itemRow(item, withLabels, showPrice = true) {
+function itemRow(item, withLabels, showPrice = true, forceStack = false) {
   const tags = item.tags ?? [];
   const row = el("div", "row");
   if (tags.includes("het")) row.classList.add("is-out");
@@ -184,12 +188,12 @@ function itemRow(item, withLabels, showPrice = true) {
   txt.appendChild(name);
   row.appendChild(txt);
 
-  if (showPrice && stackedPrices(item.prices)) {
+  if (showPrice && (forceStack ? item.prices.some((p) => (p.label ?? "").trim()) : stackedPrices(item.prices))) {
     row.classList.add("stacked");
     const list = el("div", "plist");
     for (const p of item.prices) {
       const line = el("div", "pline");
-      line.appendChild(el("span", "plabel", p.label.trim()));
+      line.appendChild(el("span", "plabel", (p.label ?? "").trim()));
       line.appendChild(el("span", "price", formatPrice(p.value)));
       list.appendChild(line);
     }
@@ -199,13 +203,24 @@ function itemRow(item, withLabels, showPrice = true) {
   return row;
 }
 
+/**
+ * Kiểu hiển thị của nhóm (`group.display`, do bố cục của quán gán; không có thì tự chọn như trước):
+ * - list: mỗi món một dòng kèm giá riêng (cháo cao cấp, món ăn);
+ * - grid: món xếp 2 cột, giá chung hiện ở tiêu đề (cháo dinh dưỡng);
+ * - names: chỉ tên món, không giá (món đặc biệt);
+ * - drink: tên món, rồi mỗi dòng một mức giá “dung tích … giá” (sữa hạt).
+ */
 function groupBlock(group, { inner2, prevLabels = null }) {
+  const display = group.display ?? null;
+  if (display === "grid") inner2 = true;
+  else if (display) inner2 = false;
   // Nhóm không tên = món lẻ của khối: không có tiêu đề, nối tiếp ngay dưới nhóm trước
   const loose = group.name == null;
   const sec = el("section", loose ? "group loose" : "group");
-  const labels = sharedLabels(group.items);
+  if (display) sec.dataset.display = display;
+  const labels = display === "drink" ? null : sharedLabels(group.items);
   // Cả nhóm chung một giá: hiện giá một lần ở tiêu đề, các món không có ô giá để tên món rộng hơn
-  const shared = sharedPrices(group.items);
+  const shared = display === "list" || display === "names" || display === "drink" ? null : sharedPrices(group.items);
   if (shared) sec.classList.add("shared");
   // Món lẻ cùng nhãn giá với nhóm ngay trên: không lặp lại hàng nhãn (“Nhỏ / Lớn”)
   // Món giá xếp dọc đã có nhãn trên từng dòng: không cần hàng nhãn ở tiêu đề
@@ -224,9 +239,9 @@ function groupBlock(group, { inner2, prevLabels = null }) {
   const items = el("div", inner2 ? "items inner2" : "items");
   let list = null;
   for (const item of group.items) {
-    const row = itemRow(item, !labels, !shared);
-    // Món không giá đứng liền nhau thì gom vào lưới 2 cột cho gọn
-    if (!inner2 && !shared && !item.prices.length) {
+    const row = itemRow(item, !labels, !shared && display !== "names", display === "drink");
+    // Món không giá đứng liền nhau thì gom vào lưới 2 cột cho gọn (nhóm chưa có kiểu hiển thị)
+    if (!display && !inner2 && !shared && !item.prices.length) {
       if (!list) items.appendChild((list = el("div", "list")));
       list.appendChild(row);
     } else {
@@ -384,7 +399,7 @@ function bestBn(board) {
  */
 function bestSplitBn(board) {
   let bn = bestBn(board);
-  const lists = [...board.querySelectorAll(".bowl .group.shared > .items:not(.inner2)")].filter((l) => l.children.length >= SPLIT_MIN_ITEMS);
+  const lists = [...board.querySelectorAll(".bowl .group.shared:not([data-display]) > .items:not(.inner2)")].filter((l) => l.children.length >= SPLIT_MIN_ITEMS);
   for (const list of lists) {
     list.classList.add("inner2");
     const bn2 = bestBn(board);
@@ -457,6 +472,13 @@ function scale(board) {
 
 // ---------- Tải dữ liệu và làm mới mỗi 60 giây ----------
 
+/** `true` nếu `ts` nằm trong khung giờ Việt Nam `hours` (từ `from` đến trước `to`; thiếu thì 5h–6h). */
+export function inReloadHoursVN(ts, hours) {
+  const { from, to } = hours && Number.isInteger(hours.from) && Number.isInteger(hours.to) ? hours : RELOAD_HOURS_DEFAULT;
+  const h = new Date(ts + VN_OFFSET_MS).getUTCHours();
+  return h >= from && h < to;
+}
+
 async function getJson(file) {
   const res = await fetch(`${file}?t=${Date.now()}`, { cache: "no-store" });
   if (!res.ok) throw new Error(`${file}: HTTP ${res.status}`);
@@ -501,6 +523,20 @@ function boot() {
     else setInterval(refresh, REFRESH_MS);
   }
   first();
+
+  // Trong khung giờ của quán (shop.reload_hours, mặc định 5h–6h giờ Việt Nam), mỗi phút:
+  // tải menu.json, shop.json và so với bản đang hiển thị; khác version thì tải lại cả trang.
+  async function reloadCheck() {
+    if (!shop || !menu || !inReloadHoursVN(Date.now(), shop.reload_hours)) return;
+    let nextShop, nextMenu;
+    try {
+      [nextShop, nextMenu] = await Promise.all([getJson("shop.json"), getJson("menu.json")]);
+    } catch {
+      return; // lỗi mạng: thử lại ở lượt sau
+    }
+    if (nextMenu.version !== menu.version || nextShop.design_version !== shop.design_version) location.reload();
+  }
+  setInterval(reloadCheck, RELOAD_TICK_MS);
 
   // Font Google tải xong muộn thì đo lại cho đúng
   if (document.fonts) {
