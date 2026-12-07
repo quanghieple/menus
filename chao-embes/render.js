@@ -21,6 +21,10 @@ const BN_MAX = 2.4;
 const SPLIT_MIN_ITEMS = 4;
 // Tên cháo luôn nằm trên một dòng (dễ đọc lướt); chỉ cho xuống dòng khi tên quá dài dù chữ ở cỡ gốc
 const BOWL_ONE_LINE = true;
+// Cỡ chữ theo số món: cột cháo có từ ngần này dòng món trở xuống thì cho tên dài xuống tối đa 2 dòng
+// để cả cột chữ to (thay vì giữ một dòng rồi để trống), nếu nhờ vậy chữ to hơn ít nhất 15%.
+const FEW_ROWS = 6;
+const WRAP_GAIN = 1.15;
 // Khoảng cách giữa các món cháo được giãn tối đa bao nhiêu lần để lấp chỗ trống
 const RP_MAX = 4;
 
@@ -368,20 +372,39 @@ function setBn(board, bn) {
   board.style.setProperty("--bn", bn.toFixed(3));
 }
 
-function bowlOneLine(board) {
+/** Số dòng món của cột cháo (nhóm xếp 2 cột tính một dòng cho mỗi cặp món). */
+function bowlRows(board) {
+  let rows = 0;
+  for (const items of board.querySelectorAll(".bowl .items")) {
+    const n = items.children.length;
+    rows += items.classList.contains("inner2") ? Math.ceil(n / 2) : n;
+  }
+  return rows;
+}
+
+/**
+ * Hệ số tên cháo tối đa theo số dòng món: ít món thì chữ to, nhiều món thì nhỏ dần,
+ * để chữ cân với cỡ cột (1 dòng: 2,4; 3 dòng: 2; 6 dòng: 1,5; 12 dòng: 1,25).
+ */
+export function bnCapForRows(rows) {
+  return Math.min(BN_MAX, Math.max(1, 1 + 3 / Math.max(1, rows)));
+}
+
+/** Mọi tên cháo nằm trong tối đa `maxLines` dòng. */
+function bowlWithin(board, maxLines) {
   for (const n of board.querySelectorAll(".bowl .name")) {
-    if (n.getClientRects().length && n.offsetHeight > parseFloat(getComputedStyle(n).lineHeight) * 1.5) return false;
+    if (n.getClientRects().length && n.offsetHeight > parseFloat(getComputedStyle(n).lineHeight) * (maxLines + 0.5)) return false;
   }
   return true;
 }
 
-/** Giữ cỡ chữ chung, phóng to riêng tên cháo hết mức còn vừa khung (và còn một dòng nếu được). */
-function bestBn(board) {
+/** Hệ số tên cháo lớn nhất (≤ cap) mà nội dung còn vừa khung và tên còn trong `maxLines` dòng (nếu được). */
+function searchBn(board, cap, maxLines) {
   setBn(board, 1);
-  const oneLine = BOWL_ONE_LINE && bowlOneLine(board);
-  const ok = (b) => fits(b) && (!oneLine || bowlOneLine(b));
+  const limit = maxLines && bowlWithin(board, maxLines);
+  const ok = (b) => fits(b) && (!limit || bowlWithin(b, maxLines));
   let lo = 1;
-  let hi = BN_MAX;
+  let hi = cap;
   setBn(board, hi);
   if (ok(board)) return hi;
   for (let i = 0; i < 8; i++) {
@@ -391,6 +414,22 @@ function bestBn(board) {
     else hi = mid;
   }
   return lo;
+}
+
+/**
+ * Giữ cỡ chữ chung, phóng to riêng tên cháo theo số món (bnCapForRows) hết mức còn vừa khung.
+ * Tên giữ một dòng; ít món (≤ FEW_ROWS dòng) mà tên dài làm cả cột chữ nhỏ thì cho xuống 2 dòng.
+ */
+function bestBn(board) {
+  const cap = bnCapForRows(bowlRows(board));
+  const one = searchBn(board, cap, BOWL_ONE_LINE ? 1 : 0);
+  let bn = one;
+  if (BOWL_ONE_LINE && bowlRows(board) <= FEW_ROWS) {
+    const two = searchBn(board, cap, 2);
+    if (two >= one * WRAP_GAIN) bn = two;
+  }
+  setBn(board, bn);
+  return bn;
 }
 
 /**
