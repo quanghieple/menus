@@ -183,6 +183,14 @@ body.idle, body.idle *{cursor:none !important}
 .notes li{position:relative; padding-left:1rem}
 .notes li::before{content:""; position:absolute; left:0; top:.55em; width:.42rem; height:.42rem; border-radius:50%; background:var(--berry)}
 
+/* Khối món lẻ cuối cột phải: thẻ cùng kiểu với ghi chú, nằm dưới cùng */
+.panel.only-loose.as-note{
+  flex:none;
+  background:var(--berry-soft); color:var(--berry-soft-ink);
+  border-radius:.5rem; padding:.4rem .9rem;
+}
+.panel.only-loose.as-note .row{border-top:0}
+
 /* Nút toàn màn hình */
 .fs{
   position:fixed; right:16px; bottom:16px; z-index:2;

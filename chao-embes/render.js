@@ -313,6 +313,16 @@ function buildBoard(board, shop, menu, option) {
       board.appendChild(notes);
     }
   }
+  // Nhiều cột: khối cuối của cột cuối chỉ có món lẻ (dòng cố định, ví dụ món thêm) thì nằm dưới cùng, sau ghi chú,
+  // trong thẻ cùng kiểu với ghi chú
+  if (option.columns.length > 1) {
+    const panels = lastCol.querySelectorAll(":scope > .panel");
+    const tail = panels[panels.length - 1];
+    if (tail && tail.classList.contains("only-loose")) {
+      tail.classList.add("as-note");
+      lastCol.appendChild(tail);
+    }
+  }
   board.style.gridTemplateRows = rows.join(" ");
 }
 
