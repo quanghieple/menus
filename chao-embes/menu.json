@@ -1,6 +1,6 @@
 {
-  "version": 19,
-  "updated_at": "2026-12-08T21:08:44+07:00",
+  "version": 20,
+  "updated_at": "2026-12-08T22:38:32+07:00",
   "title": "Menu thứ Tư",
   "groups": [
     {
@@ -108,23 +108,9 @@
       ]
     },
     {
-      "id": "dac-biet",
-      "block": 2,
-      "display": "names",
-      "items": [
-        {
-          "name": "Bánh bao gạo lứt",
-          "prices": [],
-          "tags": [
-            "dac-biet"
-          ]
-        }
-      ]
-    },
-    {
       "id": "mon-an",
       "name": "Món ăn",
-      "block": 3,
+      "block": 2,
       "display": "list",
       "items": [
         {
@@ -146,7 +132,7 @@
     {
       "id": "sua-hat",
       "name": "Sữa hạt",
-      "block": 4,
+      "block": 3,
       "display": "drink",
       "note": "Giá tùy loại hạt",
       "items": [
@@ -160,6 +146,22 @@
             {
               "value": 20000,
               "label": "Chai 330ml"
+            }
+          ],
+          "tags": []
+        }
+      ]
+    },
+    {
+      "id": "dac-biet",
+      "block": 4,
+      "display": "list",
+      "items": [
+        {
+          "name": "Thêm thịt - hạt",
+          "prices": [
+            {
+              "value": 5000
             }
           ],
           "tags": []
