@@ -136,9 +136,13 @@ body.idle, body.idle *{cursor:none !important}
 .plabel{font-size:1.15rem; font-weight:600; min-width:0; overflow-wrap:anywhere}
 /* Nhóm cháo chung giá xếp 2 cột: vạch ngăn giữa hai cột */
 /* Không có khe giữa hai cột (khoảng cách nằm trong padding) để đường kẻ ngang liền một mạch */
-.bowl .items.inner2{column-gap:0}
+.bowl .items.inner2{column-gap:0; position:relative}
+/* Vạch dọc giữa hai cột vẽ một mạch suốt chiều cao nhóm (không đứt ở hàng lẻ cuối) */
+.bowl .items.inner2::after{content:""; position:absolute; top:0; bottom:0; left:calc(50% - 1px); width:2px; background:var(--bowl-line); pointer-events:none}
 .bowl .items.inner2 > .row:nth-child(odd){padding-right:1.2rem}
-.bowl .items.inner2 > .row:nth-child(even){border-left:2px solid var(--bowl-line); padding-left:1.2rem}
+.bowl .items.inner2 > .row:nth-child(even){padding-left:1.2rem}
+/* Món lẻ ở hàng cuối: trải hết chiều ngang để đường kẻ ngang liền hai cột, tên vẫn nằm trong cột trái */
+.bowl .items.inner2 > .row:last-child:nth-child(odd){grid-column:1 / -1; padding-right:calc(50% + 1.2rem)}
 /* Từ hàng thứ hai: thêm khoảng trên để dấu chữ hoa (Ế, Ố…) không chạm đường kẻ */
 .bowl .items.inner2 > .row:nth-child(n+3){padding-top:calc(.6rem * var(--rp, 1) + .6rem)}
 .price .pl{font-weight:600; font-size:.8em; opacity:.8; margin-right:.2em}
