@@ -1,7 +1,7 @@
 {
-  "version": 20,
-  "updated_at": "2026-12-08T22:38:32+07:00",
-  "title": "Menu thứ Tư",
+  "version": 21,
+  "updated_at": "2026-12-09T21:17:55+07:00",
+  "title": "Menu thứ Năm",
   "groups": [
     {
       "id": "chao-cao-cap",
@@ -10,7 +10,7 @@
       "display": "list",
       "items": [
         {
-          "name": "Lòng đỏ trứng gà sốt phomai tươi",
+          "name": "Ếch sốt mướp hương mix hạt",
           "prices": [
             {
               "value": 20000,
@@ -24,7 +24,7 @@
           "tags": []
         },
         {
-          "name": "Bồ câu sốt bí ngồi mix song hạt",
+          "name": "Cá diêu hồng hấp mix hạt bí xanh",
           "prices": [
             {
               "value": 20000,
@@ -49,34 +49,12 @@
           "name": "Thăn heo",
           "prices": [
             {
-              "value": 15000
+              "value": 15000,
+              "label": "Nhỏ"
             },
             {
-              "value": 20000
-            }
-          ],
-          "tags": []
-        },
-        {
-          "name": "Thăn bò",
-          "prices": [
-            {
-              "value": 15000
-            },
-            {
-              "value": 20000
-            }
-          ],
-          "tags": []
-        },
-        {
-          "name": "Ếch",
-          "prices": [
-            {
-              "value": 15000
-            },
-            {
-              "value": 20000
+              "value": 20000,
+              "label": "Lớn"
             }
           ],
           "tags": []
@@ -85,36 +63,32 @@
           "name": "Lươn",
           "prices": [
             {
-              "value": 15000
+              "value": 15000,
+              "label": "Nhỏ"
             },
             {
-              "value": 20000
+              "value": 20000,
+              "label": "Lớn"
             }
           ],
           "tags": []
         },
         {
-          "name": "Cá hấp",
+          "name": "Gà ác",
           "prices": [
             {
-              "value": 15000
+              "value": 15000,
+              "label": "Nhỏ"
             },
             {
-              "value": 20000
+              "value": 20000,
+              "label": "Lớn"
             }
           ],
           "tags": []
-        }
-      ]
-    },
-    {
-      "id": "mon-an",
-      "name": "Món ăn",
-      "block": 2,
-      "display": "list",
-      "items": [
+        },
         {
-          "name": "Nui mềm thịt trứng",
+          "name": "Thăn bò",
           "prices": [
             {
               "value": 15000,
@@ -132,29 +106,36 @@
     {
       "id": "sua-hat",
       "name": "Sữa hạt",
-      "block": 3,
+      "block": 2,
       "display": "drink",
       "note": "Giá tùy loại hạt",
       "items": [
         {
-          "name": "Sữa hạt điều mix đậu xanh cốt dừa",
+          "name": "Sữa hạt maca mix cốm non",
           "prices": [
             {
-              "value": 15000,
+              "value": 18000,
               "label": "Ly 270ml"
             },
             {
-              "value": 20000,
+              "value": 23000,
               "label": "Chai 330ml"
+            },
+            {
+              "value": 45000,
+              "label": "2 chai"
             }
           ],
-          "tags": []
+          "tags": [
+            "moi"
+          ],
+          "desc": "Ly 270ml, chai 330ml"
         }
       ]
     },
     {
       "id": "dac-biet",
-      "block": 4,
+      "block": 3,
       "display": "list",
       "items": [
         {
@@ -170,6 +151,6 @@
     }
   ],
   "notes": [
-    "Rau củ hôm nay: rau ngót, bí đỏ, khoai lang."
+    "Rau củ hôm nay: rau cải ngọt, cà rốt."
   ]
 }
