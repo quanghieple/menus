@@ -548,7 +548,7 @@ function boot() {
       return false; // lỗi mạng: giữ nguyên nội dung đang hiển thị, thử lại lần sau
     }
     if (shop && nextShop.design_version !== shop.design_version) {
-      location.reload();
+      reloadPage();
       return true;
     }
     const nextShopKey = JSON.stringify(nextShop);
@@ -583,7 +583,7 @@ function boot() {
     } catch {
       return; // lỗi mạng: thử lại ở lượt sau
     }
-    if (nextMenu.version !== menu.version || nextShop.design_version !== shop.design_version) location.reload();
+    if (nextMenu.version !== menu.version || nextShop.design_version !== shop.design_version) reloadPage();
   }
   setInterval(reloadCheck, RELOAD_TICK_MS);
 
@@ -602,23 +602,58 @@ function boot() {
   setupIdleCursor();
 }
 
+// Trình duyệt chỉ cho vào toàn màn hình sau một thao tác của người dùng, nên sau khi trang tự tải lại
+// không thể tự bật lại ngay. Cách làm: đang toàn màn hình thì ghi `#fs` vào địa chỉ trang (không lưu gì
+// trên máy); trang mở với `#fs` thì thử vào toàn màn hình ngay (được ở trình duyệt cho phép), nếu bị
+// chặn thì lần bấm phím/remote/chạm đầu tiên ở bất kỳ đâu sẽ vào toàn màn hình.
+const FS_HASH = "#fs";
+
+function isFullscreen() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+
+/** Tải lại trang, giữ dấu `#fs` nếu đang toàn màn hình để tự vào lại sau khi tải xong. */
+function reloadPage() {
+  if (isFullscreen() && location.hash !== FS_HASH) history.replaceState(null, "", FS_HASH);
+  location.reload();
+}
+
 function setupFullscreen() {
   const btn = document.getElementById("fs");
   const root = document.documentElement;
   const canFs = !!(root.requestFullscreen || root.webkitRequestFullscreen);
-  const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-  const sync = () => {
-    btn.hidden = !canFs || isFs();
-  };
-  sync();
-  btn.addEventListener("click", () => {
+  const enter = () => {
+    if (!canFs || isFullscreen()) return;
     try {
       const p = root.requestFullscreen ? root.requestFullscreen() : root.webkitRequestFullscreen();
       if (p && p.catch) p.catch(() => {});
     } catch {}
-  });
+  };
+  const setHash = (on) => {
+    const has = location.hash === FS_HASH;
+    if (on === has) return;
+    try {
+      history.replaceState(null, "", on ? FS_HASH : location.pathname + location.search);
+    } catch {}
+  };
+  const sync = () => {
+    btn.hidden = !canFs || isFullscreen();
+    setHash(isFullscreen());
+  };
+  btn.hidden = !canFs || isFullscreen();
+  btn.addEventListener("click", enter);
   document.addEventListener("fullscreenchange", sync);
   document.addEventListener("webkitfullscreenchange", sync);
+
+  if (canFs && location.hash === FS_HASH) {
+    enter();
+    // Bị chặn vì chưa có thao tác: vào toàn màn hình ở lần bấm phím/remote/chạm đầu tiên
+    const onFirst = () => {
+      enter();
+      for (const ev of ["keydown", "pointerdown"]) document.removeEventListener(ev, onFirst, true);
+    };
+    for (const ev of ["keydown", "pointerdown"]) document.addEventListener(ev, onFirst, true);
+  }
 }
 
 function setupWakeLock() {
