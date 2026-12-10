@@ -534,11 +534,135 @@ async function getJson(file) {
   return res.json();
 }
 
+// ---------- Vòng đời ----------
+// Đổi design không tải lại trang (tải lại thì trình duyệt thoát toàn màn hình và không cho tự vào lại).
+// Thay vào đó thay tại chỗ nội dung <head> và <body> bằng index.html mới, giữ nguyên thẻ <html> đang
+// toàn màn hình. Bản render.js cũ không gỡ được khỏi trang, nên mọi timer và listener phải đăng ký qua
+// các hàm dưới đây để stop() gỡ sạch trước khi bản mới chạy.
+const life = { ac: new AbortController(), cleanups: [], stopped: false };
+
+function every(fn, ms) {
+  const id = setInterval(fn, ms);
+  life.cleanups.push(() => clearInterval(id));
+}
+
+function later(fn, ms) {
+  const id = setTimeout(fn, ms);
+  life.cleanups.push(() => clearTimeout(id));
+}
+
+function on(target, type, fn, opts = {}) {
+  target.addEventListener(type, fn, { ...opts, signal: life.ac.signal });
+}
+
+function stop() {
+  if (life.stopped) return;
+  life.stopped = true;
+  life.ac.abort();
+  for (const c of life.cleanups.splice(0)) {
+    try {
+      c();
+    } catch {}
+  }
+}
+
+/** Script do DOMParser tạo không chạy khi chèn vào trang: tạo lại script mới với cùng thuộc tính và nội dung. */
+function freshScript(old) {
+  const s = document.createElement("script");
+  for (const a of old.attributes) s.setAttribute(a.name, a.value);
+  s.textContent = old.textContent;
+  return s;
+}
+
+/** Đưa các node của tài liệu `doc` vào trang; mọi thẻ script (kể cả lồng bên trong) được tạo lại để chạy được. */
+function importNodes(nodes) {
+  return [...nodes].map((n) => {
+    if (n.nodeName === "SCRIPT") return freshScript(n);
+    const copy = document.importNode(n, true);
+    if (copy.querySelectorAll) for (const sc of copy.querySelectorAll("script")) sc.replaceWith(freshScript(sc));
+    return copy;
+  });
+}
+
+function copyAttributes(from, to) {
+  for (const a of [...to.attributes]) to.removeAttribute(a.name);
+  for (const a of from.attributes) to.setAttribute(a.name, a.value);
+}
+
+/**
+ * Đổi design tại chỗ, giữ toàn màn hình: tải index.html mới, dừng bản đang chạy, chèn <head> mới
+ * (script tải style.css, render.js kèm ?t=), rồi đúng lúc style.css mới tải xong (trước khi render.js
+ * mới chạy) thì bỏ <head> cũ và thay <body>. Thẻ <link>/<meta> giống hệt bản cũ được giữ nguyên để
+ * font không phải tải lại. Lỗi mạng: trả false để thử lại lượt sau. Lỗi khác: tải lại cả trang.
+ */
+async function swapDesign() {
+  let doc;
+  try {
+    const res = await fetch(`index.html?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) throw new Error(`index.html: HTTP ${res.status}`);
+    doc = new DOMParser().parseFromString(await res.text(), "text/html");
+  } catch {
+    return false;
+  }
+  if (life.stopped) return true;
+  stop();
+  try {
+    const head = document.head;
+    const keep = new Map(); // outerHTML → node cũ giữ lại
+    for (const n of head.children) if (n.tagName === "LINK" || n.tagName === "META") keep.set(n.outerHTML, n);
+    const kept = new Set();
+    const newHead = [...doc.head.childNodes].filter((n) => {
+      const old = n.nodeType === 1 && (n.tagName === "LINK" || n.tagName === "META") ? keep.get(n.outerHTML) : undefined;
+      if (old && !kept.has(old)) {
+        kept.add(old);
+        return false;
+      }
+      return true;
+    });
+    const oldHead = [...head.childNodes].filter((n) => !kept.has(n));
+
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      document.removeEventListener("load", onLoad, true);
+      document.removeEventListener("error", onLoad, true);
+      for (const n of oldHead) n.remove();
+      copyAttributes(doc.documentElement, document.documentElement);
+      copyAttributes(doc.body, document.body);
+      document.body.replaceChildren(...importNodes(doc.body.childNodes));
+    };
+    // CSS mới (cùng nguồn với trang) tải xong: thay ngay, trước khi script tải render.js mới nhận sự kiện
+    const onLoad = (e) => {
+      const t = e.target;
+      if (t instanceof HTMLLinkElement && t.rel === "stylesheet" && !oldHead.includes(t) && !kept.has(t)) {
+        try {
+          if (new URL(t.href).origin === location.origin) finish();
+        } catch {}
+      }
+    };
+    document.addEventListener("load", onLoad, true);
+    document.addEventListener("error", onLoad, true);
+    setTimeout(finish, 10_000); // phòng khi design mới không có style.css
+    head.append(...importNodes(newHead));
+  } catch {
+    location.reload();
+  }
+  return true;
+}
+
 function boot() {
   const board = document.getElementById("board");
   let shop = null;
   let menu = null;
   let shopKey = "";
+  let swapping = false;
+
+  async function changeDesign() {
+    if (swapping) return;
+    swapping = true;
+    if (!(await swapDesign())) swapping = false; // lỗi mạng: thử lại lượt sau
+  }
 
   async function refresh() {
     let nextShop, nextMenu;
@@ -547,8 +671,9 @@ function boot() {
     } catch {
       return false; // lỗi mạng: giữ nguyên nội dung đang hiển thị, thử lại lần sau
     }
+    if (life.stopped) return true;
     if (shop && nextShop.design_version !== shop.design_version) {
-      reloadPage();
+      await changeDesign();
       return true;
     }
     const nextShopKey = JSON.stringify(nextShop);
@@ -567,14 +692,17 @@ function boot() {
         await document.fonts.ready;
       } catch {}
     }
+    if (life.stopped) return;
     const ok = await refresh();
-    if (!ok) setTimeout(first, RETRY_FIRST_MS);
-    else setInterval(refresh, REFRESH_MS);
+    if (life.stopped) return;
+    if (!ok) later(first, RETRY_FIRST_MS);
+    else every(refresh, REFRESH_MS);
   }
   first();
 
   // Trong khung giờ của quán (shop.reload_hours, mặc định 5h–6h giờ Việt Nam), mỗi phút:
-  // tải menu.json, shop.json và so với bản đang hiển thị; khác version thì tải lại cả trang.
+  // tải menu.json, shop.json và so với bản đang hiển thị; khác version thì nạp lại design tại chỗ
+  // (như tải lại trang nhưng giữ toàn màn hình).
   async function reloadCheck() {
     if (!shop || !menu || !inReloadHoursVN(Date.now(), shop.reload_hours)) return;
     let nextShop, nextMenu;
@@ -583,18 +711,19 @@ function boot() {
     } catch {
       return; // lỗi mạng: thử lại ở lượt sau
     }
-    if (nextMenu.version !== menu.version || nextShop.design_version !== shop.design_version) reloadPage();
+    if (life.stopped) return;
+    if (nextMenu.version !== menu.version || nextShop.design_version !== shop.design_version) await changeDesign();
   }
-  setInterval(reloadCheck, RELOAD_TICK_MS);
+  every(reloadCheck, RELOAD_TICK_MS);
 
   // Font Google tải xong muộn thì đo lại cho đúng
-  if (document.fonts) {
-    document.fonts.addEventListener?.("loadingdone", () => {
+  if (document.fonts && document.fonts.addEventListener) {
+    on(document.fonts, "loadingdone", () => {
       if (shop && menu) render(board, shop, menu);
     });
   }
 
-  window.addEventListener("resize", () => scale(board));
+  on(window, "resize", () => scale(board));
   scale(board);
 
   setupFullscreen();
@@ -602,58 +731,23 @@ function boot() {
   setupIdleCursor();
 }
 
-// Trình duyệt chỉ cho vào toàn màn hình sau một thao tác của người dùng, nên sau khi trang tự tải lại
-// không thể tự bật lại ngay. Cách làm: đang toàn màn hình thì ghi `#fs` vào địa chỉ trang (không lưu gì
-// trên máy); trang mở với `#fs` thì thử vào toàn màn hình ngay (được ở trình duyệt cho phép), nếu bị
-// chặn thì lần bấm phím/remote/chạm đầu tiên ở bất kỳ đâu sẽ vào toàn màn hình.
-const FS_HASH = "#fs";
-
-function isFullscreen() {
-  return !!(document.fullscreenElement || document.webkitFullscreenElement);
-}
-
-/** Tải lại trang, giữ dấu `#fs` nếu đang toàn màn hình để tự vào lại sau khi tải xong. */
-function reloadPage() {
-  if (isFullscreen() && location.hash !== FS_HASH) history.replaceState(null, "", FS_HASH);
-  location.reload();
-}
-
 function setupFullscreen() {
   const btn = document.getElementById("fs");
   const root = document.documentElement;
   const canFs = !!(root.requestFullscreen || root.webkitRequestFullscreen);
-  const enter = () => {
-    if (!canFs || isFullscreen()) return;
+  const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const sync = () => {
+    btn.hidden = !canFs || isFs();
+  };
+  sync();
+  on(btn, "click", () => {
     try {
       const p = root.requestFullscreen ? root.requestFullscreen() : root.webkitRequestFullscreen();
       if (p && p.catch) p.catch(() => {});
     } catch {}
-  };
-  const setHash = (on) => {
-    const has = location.hash === FS_HASH;
-    if (on === has) return;
-    try {
-      history.replaceState(null, "", on ? FS_HASH : location.pathname + location.search);
-    } catch {}
-  };
-  const sync = () => {
-    btn.hidden = !canFs || isFullscreen();
-    setHash(isFullscreen());
-  };
-  btn.hidden = !canFs || isFullscreen();
-  btn.addEventListener("click", enter);
-  document.addEventListener("fullscreenchange", sync);
-  document.addEventListener("webkitfullscreenchange", sync);
-
-  if (canFs && location.hash === FS_HASH) {
-    enter();
-    // Bị chặn vì chưa có thao tác: vào toàn màn hình ở lần bấm phím/remote/chạm đầu tiên
-    const onFirst = () => {
-      enter();
-      for (const ev of ["keydown", "pointerdown"]) document.removeEventListener(ev, onFirst, true);
-    };
-    for (const ev of ["keydown", "pointerdown"]) document.addEventListener(ev, onFirst, true);
-  }
+  });
+  on(document, "fullscreenchange", sync);
+  on(document, "webkitfullscreenchange", sync);
 }
 
 function setupWakeLock() {
@@ -661,7 +755,12 @@ function setupWakeLock() {
   const keepAwake = async () => {
     try {
       if ("wakeLock" in navigator && !lock && document.visibilityState === "visible") {
-        lock = await navigator.wakeLock.request("screen");
+        const l = await navigator.wakeLock.request("screen");
+        if (life.stopped) {
+          l.release().catch(() => {});
+          return;
+        }
+        lock = l;
         lock.addEventListener("release", () => {
           lock = null;
         });
@@ -671,8 +770,11 @@ function setupWakeLock() {
     }
   };
   keepAwake();
-  document.addEventListener("visibilitychange", keepAwake);
-  document.addEventListener("click", keepAwake);
+  on(document, "visibilitychange", keepAwake);
+  on(document, "click", keepAwake);
+  life.cleanups.push(() => {
+    if (lock) lock.release().catch(() => {});
+  });
 }
 
 function setupIdleCursor() {
@@ -683,8 +785,9 @@ function setupIdleCursor() {
     t = setTimeout(() => document.body.classList.add("idle"), 3000);
   };
   for (const ev of ["mousemove", "mousedown", "touchstart", "keydown"]) {
-    document.addEventListener(ev, wake, { passive: true });
+    on(document, ev, wake, { passive: true });
   }
+  life.cleanups.push(() => clearTimeout(t));
   wake();
 }
 
