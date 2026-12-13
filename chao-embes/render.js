@@ -214,7 +214,24 @@ function itemRow(item, withLabels, showPrice = true, forceStack = false) {
  * - names: chỉ tên món, không giá (món đặc biệt);
  * - drink: tên món, rồi mỗi dòng một mức giá “dung tích … giá” (sữa hạt).
  */
-function groupBlock(group, { inner2, prevLabels = null }) {
+// Biểu tượng tô cháo bốc khói cho nhóm nổi bật (SVG tĩnh, khói chuyển động bằng CSS, không có chữ)
+const STEAM_BOWL = `<svg class="steam-bowl" viewBox="0 0 64 64" aria-hidden="true">
+  <path class="wisp w1" d="M22 26c-4-5 4-8 0-13"/>
+  <path class="wisp w2" d="M32 26c-4-5 4-8 0-13"/>
+  <path class="wisp w3" d="M42 26c-4-5 4-8 0-13"/>
+  <path class="bowl-body" d="M8 32h48c0 12-10 21-24 21S8 44 8 32z"/>
+  <path class="bowl-rim" d="M6 32h52"/>
+  <path class="bowl-foot" d="M24 55h16"/>
+</svg>`;
+
+// Biểu tượng chồi lá cho các nhóm cháo còn lại: tĩnh, nhỏ, màu dịu, kém nổi hơn tô cháo bốc khói
+const SPROUT = `<svg class="sprout" viewBox="0 0 64 64" aria-hidden="true">
+  <path class="stem" d="M32 56V30"/>
+  <path class="leaf" d="M32 34C30 20 20 14 8 14c0 13 10 20 24 20z"/>
+  <path class="leaf" d="M32 30c2-12 11-18 24-18 0 12-10 18-24 18z"/>
+</svg>`;
+
+function groupBlock(group, { inner2, prevLabels = null, featured = false, plainIcon = false }) {
   const display = group.display ?? null;
   if (display === "grid") inner2 = true;
   else if (display) inner2 = false;
@@ -233,7 +250,17 @@ function groupBlock(group, { inner2, prevLabels = null }) {
 
   const head = el("div", loose ? "ghead only-labels" : "ghead");
   if (!loose) {
-    const h2 = el("h2", "display", group.name);
+    const h2 = el("h2", "display");
+    if (featured) {
+      // Nhóm nổi bật (nhóm đầu của cột cháo): icon tô cháo bốc khói + ánh sáng lướt nhẹ qua tên nhóm
+      sec.classList.add("featured");
+      h2.insertAdjacentHTML("beforeend", STEAM_BOWL);
+      h2.appendChild(el("span", "shine", group.name));
+    } else if (plainIcon) {
+      h2.insertAdjacentHTML("beforeend", SPROUT);
+      h2.appendChild(el("span", "", group.name));
+      sec.classList.add("with-icon");
+    } else h2.textContent = group.name;
     head.appendChild(h2);
   }
   if (shared) head.appendChild(priceBadge(shared, false, "price gprice")); // giá chung: chỉ số, không nhãn Nhỏ/Lớn
@@ -290,7 +317,11 @@ function buildBoard(board, shop, menu, option) {
       let prevLabels = null;
       for (const gi of b.groups) {
         const g = menu.groups[gi];
-        host.appendChild(groupBlock(g, { inner2: option.inner2 && g.items.length >= 6, prevLabels }));
+        // Nhóm có tên đầu tiên của cột cháo là nhóm nổi bật
+        const featured = bowl && g.name != null && !col.querySelector(".group:not(.loose)");
+        // Các nhóm có tên khác của cột cháo: icon tĩnh, nhẹ hơn
+        const plainIcon = bowl && g.name != null && !featured;
+        host.appendChild(groupBlock(g, { inner2: option.inner2 && g.items.length >= 6, prevLabels, featured, plainIcon }));
         prevLabels = sharedLabels(g.items);
       }
     }

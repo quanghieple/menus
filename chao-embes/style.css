@@ -191,6 +191,45 @@ body.idle, body.idle *{cursor:none !important}
 }
 .panel.only-loose.as-note .row{border-top:0}
 
+/* Nhóm nổi bật (nhóm đầu của cột cháo, ví dụ “Cháo hạt cao cấp”):
+   icon tô cháo bốc khói nhẹ + ánh vàng lướt qua tên nhóm vài giây một lần.
+   Chuyển động chậm, nhỏ, chỉ ở tiêu đề để không rối mắt khi đọc món. */
+.featured .ghead h2{gap:.25em; align-items:center}
+.steam-bowl{flex:none; width:1.4em; height:1.4em; margin-bottom:.05em; overflow:visible}
+.steam-bowl .bowl-body{fill:var(--pumpkin)}
+.steam-bowl .bowl-rim, .steam-bowl .bowl-foot{fill:none; stroke:var(--bowl-group); stroke-width:4; stroke-linecap:round}
+.steam-bowl .wisp{
+  fill:none; stroke:var(--bowl-group); stroke-width:3.5; stroke-linecap:round;
+  opacity:0; animation:steam 3.6s ease-in-out infinite;
+}
+.steam-bowl .w2{animation-delay:1.2s}
+.steam-bowl .w3{animation-delay:2.4s}
+@keyframes steam{
+  0%{opacity:0; transform:translateY(6px)}
+  35%{opacity:.85}
+  100%{opacity:0; transform:translateY(-6px)}
+}
+.featured .shine{
+  background:linear-gradient(100deg, var(--bowl-group) 0 40%, #F2B544 50%, var(--bowl-group) 60% 100%);
+  background-size:300% 100%; background-position:100% 0;
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+  animation:shine 7s ease-in-out infinite;
+}
+@keyframes shine{
+  0%, 70%{background-position:100% 0}
+  100%{background-position:0 0}
+}
+/* Các nhóm cháo còn lại (ví dụ “Cháo dinh dưỡng”): chồi lá tĩnh, nhỏ hơn, màu xanh dịu */
+.with-icon .ghead h2{gap:.25em; align-items:center}
+.sprout{flex:none; width:1.05em; height:1.05em; margin-bottom:.05em}
+.sprout .leaf{fill:var(--bowl-muted); opacity:.85}
+.sprout .stem{fill:none; stroke:var(--bowl-muted); stroke-width:4; stroke-linecap:round}
+
+@media (prefers-reduced-motion: reduce){
+  .steam-bowl .wisp{animation:none; opacity:.7}
+  .featured .shine{animation:none}
+}
+
 /* Nút toàn màn hình */
 .fs{
   position:fixed; right:16px; bottom:16px; z-index:2;
