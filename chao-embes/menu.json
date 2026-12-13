@@ -1,6 +1,6 @@
 {
-  "version": 23,
-  "updated_at": "2026-12-13T20:48:02+07:00",
+  "version": 24,
+  "updated_at": "2026-12-13T21:33:42+07:00",
   "title": "Menu thứ Hai",
   "groups": [
     {
@@ -13,19 +13,24 @@
           "name": "Cá thu sốt bí ngồi, bơ tỏi",
           "prices": [
             {
-              "value": 25000,
-              "label": "Nhỏ"
+              "value": 25000
             },
             {
-              "value": 30000,
-              "label": "Lớn"
+              "value": 30000
             }
           ],
           "tags": []
         },
         {
           "name": "Bồ câu sốt nấm rơm, hạt quinoa",
-          "prices": [],
+          "prices": [
+            {
+              "value": 20000
+            },
+            {
+              "value": 25000
+            }
+          ],
           "tags": []
         }
       ]
