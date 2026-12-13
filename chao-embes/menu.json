@@ -1,7 +1,7 @@
 {
-  "version": 22,
-  "updated_at": "2026-12-10T20:30:43+07:00",
-  "title": "Menu thứ Sáu",
+  "version": 23,
+  "updated_at": "2026-12-13T20:48:02+07:00",
+  "title": "Menu thứ Hai",
   "groups": [
     {
       "id": "chao-cao-cap",
@@ -10,31 +10,22 @@
       "display": "list",
       "items": [
         {
-          "name": "Gà ác hầm đậu ngự",
+          "name": "Cá thu sốt bí ngồi, bơ tỏi",
           "prices": [
             {
-              "value": 20000,
+              "value": 25000,
               "label": "Nhỏ"
             },
             {
-              "value": 25000,
+              "value": 30000,
               "label": "Lớn"
             }
           ],
           "tags": []
         },
         {
-          "name": "Sườn non hầm ngũ cốc",
-          "prices": [
-            {
-              "value": 20000,
-              "label": "Nhỏ"
-            },
-            {
-              "value": 25000,
-              "label": "Lớn"
-            }
-          ],
+          "name": "Bồ câu sốt nấm rơm, hạt quinoa",
+          "prices": [],
           "tags": []
         }
       ]
@@ -82,7 +73,7 @@
           "tags": []
         },
         {
-          "name": "Cá hấp",
+          "name": "Ếch",
           "prices": [
             {
               "value": 15000
@@ -125,10 +116,10 @@
       "note": "Giá tùy loại hạt",
       "items": [
         {
-          "name": "Sữa hạt óc chó mix gạo lứt rang",
+          "name": "Sữa hạt maca củ dền sen tươi",
           "prices": [
             {
-              "value": 17000,
+              "value": 18000,
               "label": "Ly 270ml"
             },
             {
@@ -140,7 +131,8 @@
               "label": "2 chai"
             }
           ],
-          "tags": []
+          "tags": [],
+          "desc": "Ly 270ml, chai 330ml"
         }
       ]
     },
@@ -162,6 +154,6 @@
     }
   ],
   "notes": [
-    "Rau củ hôm nay: rau mồng tơi, bí đỏ, cà rốt."
+    "Rau củ hôm nay: rau ngót, bí đỏ, khoai lang."
   ]
 }
