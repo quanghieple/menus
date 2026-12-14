@@ -654,7 +654,7 @@ function drawGift(ctx, { x, base, s, lid, sparkles }) {
 
 const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
 
-function makeScene({ W, H, fs, surface, pile, baseline, knock, drawText }) {
+function makeScene({ W, H, fs, surface, pile, baseline, knock, behindText }) {
   let textRight = 0;
   let highest = Infinity;
   for (let x = 0; x < W; x++) {
@@ -872,13 +872,17 @@ function makeScene({ W, H, fs, surface, pile, baseline, knock, drawText }) {
     drawBack(ctx) {
       if (!inBack()) return;
       // Sau chữ hoặc sau cây: phần dưới chân chữ bị che (thụp xuống là biến mất sau chữ, không lún qua)
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, W, feet + 1);
-      ctx.clip();
-      santa(ctx, false);
-      ctx.restore();
-      if (st.layer === "back") drawText(ctx, st.x + st.dx - u * 0.6, st.y + st.dy - u * 1.05, u * 1.2, u * 1.15);
+      const draw = (c) => {
+        c.save();
+        c.beginPath();
+        c.rect(0, 0, W, feet + 1);
+        c.clip();
+        santa(c, false);
+        c.restore();
+      };
+      // Sau chữ: khoét phần ông trùng với nét chữ (chữ thật trên trang giữ nguyên, không vẽ lại)
+      if (st.layer === "back") behindText(ctx, draw);
+      else draw(ctx);
     },
     drawFront(ctx) {
       if (tree) drawTree(ctx, tree);
@@ -997,34 +1001,36 @@ function runSnow(h1, canvas, text, font, cs, frame, isDead) {
     if (vol > 0) spawnClump(wx / vol, vol);
   };
 
-  // Tên quán vẽ lại đè lên ông già Noel khi ông đi sau chữ (cùng font, màu, vị trí với chữ thật)
-  let textSprite = null;
-  const drawText = (c2, x, y, w, h) => {
-    if (!textSprite || textSprite.k !== k) {
-      const tc = document.createElement("canvas");
-      tc.width = Math.ceil(W * k);
-      tc.height = Math.ceil(H * k);
-      const t2 = tc.getContext("2d");
-      t2.setTransform(k, 0, 0, k, 0, 0);
-      t2.font = font;
-      // Viền màu nền quanh nét chữ: tách chữ khỏi ông già Noel nấp phía sau (chữ đỏ, áo đỏ không dính vào nhau)
-      t2.lineJoin = "round";
-      t2.lineWidth = fs * 0.07;
-      t2.strokeStyle = getComputedStyle(document.body).backgroundColor;
-      t2.strokeText(text, 0, baseline);
-      t2.fillStyle = cs.color;
-      t2.fillText(text, 0, baseline);
-      textSprite = { tc, k };
+  // Ông già Noel đi sau chữ: vẽ ông lên lớp riêng, khoét bỏ phần trùng nét chữ (nới thêm một khe màu nền để
+  // chữ đỏ và áo đỏ không dính vào nhau), rồi đặt lớp lên. Không vẽ lại chữ nên chữ thật không bị đổi chút nào.
+  let layer = null;
+  const behindText = (c2, draw) => {
+    if (!layer || layer.k !== k) {
+      const lc = document.createElement("canvas");
+      lc.width = Math.ceil(W * k);
+      lc.height = Math.ceil(H * k);
+      layer = { lc, lx: lc.getContext("2d"), k };
     }
+    const { lc, lx } = layer;
+    lx.setTransform(1, 0, 0, 1, 0, 0);
+    lx.clearRect(0, 0, lc.width, lc.height);
+    lx.setTransform(k, 0, 0, k, 0, 0);
+    draw(lx);
+    lx.globalCompositeOperation = "destination-out";
+    lx.font = font;
+    lx.lineJoin = "round";
+    lx.lineWidth = fs * 0.07;
+    lx.strokeText(text, 0, baseline);
+    lx.fillText(text, 0, baseline);
+    lx.globalCompositeOperation = "source-over";
+    // Đặt lớp đúng từng điểm ảnh (không co giãn, tránh nhòe)
     c2.save();
-    c2.beginPath();
-    c2.rect(x, y, w, h);
-    c2.clip();
-    c2.drawImage(textSprite.tc, 0, 0, W, H);
+    c2.setTransform(1, 0, 0, 1, 0, 0);
+    c2.drawImage(lc, 0, 0);
     c2.restore();
   };
 
-  const scene = makeScene({ W, H, fs, surface, pile, baseline, knock, drawText });
+  const scene = makeScene({ W, H, fs, surface, pile, baseline, knock, behindText });
 
   // Lớp tuyết tự dàn đều theo nét (không thành cột nhọn)
   const settle = () => {
