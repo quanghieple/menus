@@ -1,6 +1,6 @@
 {
-  "version": 25,
-  "updated_at": "2026-12-14T20:04:41+07:00",
+  "version": 26,
+  "updated_at": "2026-12-14T20:07:59+07:00",
   "title": "Menu thứ Ba",
   "groups": [
     {
@@ -161,7 +161,7 @@
       "display": "list",
       "items": [
         {
-          "name": "Thêm thịt - hạt",
+          "name": "Thêm Thịt - Hạt",
           "prices": [
             {
               "value": 5000
