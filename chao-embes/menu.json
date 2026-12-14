@@ -1,6 +1,6 @@
 {
-  "version": 26,
-  "updated_at": "2026-12-14T20:07:59+07:00",
+  "version": 27,
+  "updated_at": "2026-12-14T21:19:16+07:00",
   "title": "Menu thứ Ba",
   "groups": [
     {
@@ -89,6 +89,20 @@
         },
         {
           "name": "Thăn bò",
+          "prices": [
+            {
+              "value": 15000,
+              "label": "Nhỏ"
+            },
+            {
+              "value": 20000,
+              "label": "Lớn"
+            }
+          ],
+          "tags": []
+        },
+        {
+          "name": "Cá hấp",
           "prices": [
             {
               "value": 15000,
