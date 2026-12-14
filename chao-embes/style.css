@@ -45,7 +45,18 @@ body.idle, body.idle *{cursor:none !important}
 
 /* Đầu trang tối giản: tên quán + tiêu đề menu, không SĐT/địa chỉ */
 .top{display:flex; align-items:baseline; flex-wrap:wrap; gap:0 .8rem; min-width:0; padding:0 .2rem .25rem}
+/* Chừa chỗ phía trên tên quán cho ông già Noel đứng trên đầu chữ (render.js) */
+.top{padding-top:.9rem}
 .top h1{margin:0; font-size:1.7rem; line-height:1.25; font-weight:800; overflow-wrap:anywhere}
+/* Tên quán mùa Noel: font bút lông Charm (có dấu tiếng Việt), đỏ Noel đậm (tương phản 6,7:1 trên nền kem,
+   vẫn đọc được khi TV bị chói). Tuyết (render.js) vẽ trên canvas phủ khung tên quán:
+   bông 8 cánh rơi chậm, chạm nét chữ thì đọng, đọng đủ nhiều thì rơi thành cục, mờ dần trong khung. */
+.top h1.brand{
+  position:relative;
+  font-family:"Charm", "Baloo 2", "Be Vietnam Pro", "Segoe UI", Roboto, Arial, sans-serif;
+  font-weight:700; font-size:2rem; color:#9E1B24;
+}
+.brand .snow{position:absolute; left:0; top:0; pointer-events:none}
 .top p{margin:0; font-size:1.1rem; color:var(--muted); font-weight:600}
 
 /* Lưới cột: số cột do render.js chọn */
@@ -228,6 +239,7 @@ body.idle, body.idle *{cursor:none !important}
 @media (prefers-reduced-motion: reduce){
   .steam-bowl .wisp{animation:none; opacity:.7}
   .featured .shine{animation:none}
+  .brand .snow{display:none}
 }
 
 /* Nút toàn màn hình */

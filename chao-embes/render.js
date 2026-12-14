@@ -284,6 +284,859 @@ function groupBlock(group, { inner2, prevLabels = null, featured = false, plainI
   return sec;
 }
 
+// ---------- Tuyết trên tên quán ----------
+// Bông tuyết 8 cánh rơi chậm qua tên quán; chạm mép trên nét chữ thì đọng lại; tuyết đọng trên một nét
+// cao quá ngưỡng thì gom thành cục rơi xuống, mờ dần trước khi ra khỏi khung tên quán (không chạm phần menu).
+// Vẽ trên một canvas phủ đúng khung tên quán. Đơn vị theo cỡ chữ tên quán (em) để TV nào cũng cùng tỉ lệ.
+const SNOW = {
+  flakes: 14, // số bông đang rơi cùng lúc
+  fallSec: [7, 11], // thời gian rơi hết chiều cao khung (giây)
+  sizeEm: [0.15, 0.22], // đường kính bông
+  topEm: 0.45, // khung tuyết nhô lên trên tên quán để bông rơi từ trên xuống
+  landEm: 0.045, // mỗi bông đọng làm lớp tuyết cao thêm bao nhiêu
+  dropEm: 0.2, // lớp tuyết trên một nét cao hơn mức này thì rơi thành cục
+  keep: 0.15, // phần tuyết còn lại trên nét sau khi cục rơi
+  gravityEm: 2.5, // gia tốc cục tuyết (em/giây²)
+  fps: 30,
+};
+
+function brandSnow() {
+  const c = document.createElement("canvas");
+  c.className = "snow";
+  c.setAttribute("aria-hidden", "true");
+  // Kích thước 0 cho tới khi tuyết chạy: canvas mặc định 300×150 sẽ làm khung tên quán “tràn” khi đo cỡ chữ
+  c.width = 0;
+  c.height = 0;
+  return c;
+}
+
+let snowStop = null;
+
+/** Chạy tuyết trên tên quán vừa vẽ xong; dừng bản trước nếu có. Gỡ sạch khi stop() (đổi design tại chỗ). */
+function startBrandSnow(h1) {
+  if (snowStop) snowStop();
+  snowStop = null;
+  const canvas = h1 && h1.querySelector("canvas.snow");
+  const text = h1 && h1.firstChild && h1.firstChild.nodeType === 3 ? h1.firstChild.textContent : "";
+  if (!canvas || !text || !canvas.getContext) return;
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let raf = 0;
+  let dead = false;
+  const halt = () => {
+    dead = true;
+    cancelAnimationFrame(raf);
+  };
+  snowStop = halt;
+  life.cleanups.push(halt);
+  const cs = getComputedStyle(h1);
+  const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const ready = document.fonts && document.fonts.load ? document.fonts.load(font, text).catch(() => {}) : Promise.resolve();
+  ready.then(() => {
+    if (!dead) runSnow(h1, canvas, text, font, cs, (fn) => (raf = requestAnimationFrame(fn)), () => dead);
+  });
+}
+
+const rand = (a, b) => a + Math.random() * (b - a);
+
+/** Mép trên nét chữ theo từng cột (px trong khung canvas), Infinity nếu cột không có chữ. */
+function letterSurface(text, font, W, H, baseline) {
+  const m = document.createElement("canvas");
+  m.width = W;
+  m.height = H;
+  const mc = m.getContext("2d", { willReadFrequently: true });
+  mc.font = font;
+  mc.fillStyle = "#000";
+  mc.fillText(text, 0, baseline);
+  const data = mc.getImageData(0, 0, W, H).data;
+  const surface = new Float32Array(W).fill(Infinity);
+  for (let x = 0; x < W; x++) {
+    for (let y = 0; y < H; y++) {
+      if (data[(y * W + x) * 4 + 3] > 140) {
+        surface[x] = y;
+        break;
+      }
+    }
+  }
+  return surface;
+}
+
+/** Sườn nét chữ dốc hơn mức này (độ cao đổi trên mỗi cột, ~50°) thì tuyết không bám. */
+const SNOW_MAX_SLOPE = 1.2;
+
+/**
+ * Nhóm các cột liền nhau có mép trên gần nhau thành từng “nét” (tuyết đọng và rơi theo từng nét).
+ * Cột ở sườn dốc (gần thẳng đứng) không thuộc nét nào: bông rơi qua, không đọng.
+ */
+function strokeSegments(surface, jump) {
+  const n = surface.length;
+  const seg = new Int16Array(n).fill(-1);
+  const list = [];
+  const steep = (x) => {
+    const l = x > 0 ? surface[x - 1] : Infinity;
+    const r = x < n - 1 ? surface[x + 1] : Infinity;
+    if (!Number.isFinite(l) || !Number.isFinite(r)) return true; // mép nét
+    return Math.abs(r - l) / 2 > SNOW_MAX_SLOPE;
+  };
+  for (let x = 0; x < n; x++) {
+    if (!Number.isFinite(surface[x]) || steep(x)) continue;
+    if (x > 0 && seg[x - 1] >= 0 && Math.abs(surface[x] - surface[x - 1]) <= jump) {
+      seg[x] = seg[x - 1];
+      list[seg[x]].end = x;
+    } else {
+      seg[x] = list.length;
+      list.push({ start: x, end: x });
+    }
+  }
+  return { seg, list };
+}
+
+function drawFlake(ctx, f) {
+  const r = f.size / 2;
+  ctx.save();
+  ctx.translate(f.x, f.y);
+  ctx.rotate(f.rot);
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    const ca = Math.cos(a);
+    const sa = Math.sin(a);
+    ctx.moveTo(0, 0);
+    ctx.lineTo(ca * r, sa * r);
+    // nhánh chữ V ở 55% cánh
+    const bx = ca * r * 0.55;
+    const by = sa * r * 0.55;
+    for (const s of [-1, 1]) {
+      const b = a + s * 0.75;
+      ctx.moveTo(bx, by);
+      ctx.lineTo(bx + Math.cos(b) * r * 0.32, by + Math.sin(b) * r * 0.32);
+    }
+  }
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "rgba(80,110,140,.55)"; // viền xanh xám: thấy được trên nền kem
+  ctx.lineWidth = Math.max(1.2, f.size * 0.17);
+  ctx.stroke();
+  ctx.strokeStyle = "#fff";
+  ctx.lineWidth = Math.max(0.6, f.size * 0.08);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawClump(ctx, c) {
+  ctx.save();
+  ctx.globalAlpha = c.alpha;
+  ctx.translate(c.x, c.y);
+  ctx.rotate(c.rot);
+  ctx.beginPath();
+  for (const [dx, dy, rr] of c.parts) ctx.moveTo(dx * c.r + rr * c.r, dy * c.r), ctx.arc(dx * c.r, dy * c.r, rr * c.r, 0, Math.PI * 2);
+  ctx.fillStyle = "#fff";
+  ctx.strokeStyle = "rgba(80,110,140,.5)";
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.fill();
+  ctx.restore();
+}
+
+// ---------- Ông già Noel nghịch ngợm quanh tên quán ----------
+// Cây thông và hộp quà (tĩnh khi ông không đụng tới) ở khoảng trống bên phải tên quán. Ông già Noel trốn sau các chữ
+// kiểu trốn vụng: ngồi thụp sau một chữ cao, lâu lâu nghiêng người ló ra; chữ chỉ che được phần nét nên vẫn lộ người.
+// Giữa các lần trốn, ông làm một trong các trò (chọn ngẫu nhiên, không lặp liền một trò):
+//   - lén đi sau các chữ sang nấp ở chữ khác;
+//   - đi trên đầu chữ, đá tuyết đọng rơi xuống, dừng lại vẫy tay;
+//   - hú hòa: đi sau các chữ, núp sau một chữ hoa, thụp xuống mất hút rồi bật lên vẫy tay;
+//   - vác hộp quà trên vai, đi trên đầu chữ qua lại;
+//   - mở hộp quà: nắp bật ra, sao lấp lánh bay lên, ông nhảy lên mừng.
+// Đi sau chữ: vẽ lại tên quán đè lên ông (chỉ trong khung quanh ông). Thụp xuống thì bị cắt ở mép dưới khung tên quán,
+// không chạm dòng tiêu đề menu bên dưới.
+const SANTA = {
+  heightEm: [0.6, 0.95], // chiều cao (theo cỡ chữ tên quán), tùy chỗ trống phía trên chữ
+  speedEm: 0.5, // tốc độ đi (em/giây)
+  hideSec: [6, 12], // nấp sau một chữ bao lâu giữa hai trò
+  treeMinEm: 0.9, // khoảng trống hẹp hơn mức này thì không vẽ cây
+  knockEm: 0.07, // đi trên chữ gặp tuyết đọng dày hơn mức này thì đá rơi xuống
+  plans: { sneak: 3, top: 3, boo: 3, carry: 3, gift: 2 }, // tần suất mỗi trò
+};
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+
+function blob(ctx, color, parts) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (const [x, y, rx, ry = rx] of parts) {
+    ctx.moveTo(x + rx, y);
+    ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  }
+  ctx.fill();
+}
+
+function star(ctx, x, y, r, color, points = 5) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < points * 2; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / points;
+    const rr = i % 2 ? r * 0.45 : r;
+    ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+/**
+ * Ông già Noel cao `u`, chân tại (x, y), quay mặt theo `dir` (1 phải, -1 trái).
+ * `arm`: "down" | "wave" | "up" (mừng) | "carry" (vác hộp quà trên vai).
+ */
+function drawSanta(ctx, { x, y, u, dir, step, walking, arm, wave, halo }) {
+  const RED = "#C62828";
+  const DARK = "#2B1B17";
+  const WHITE = "#FFFFFF";
+  const EDGE = "rgba(70,40,30,.55)";
+  ctx.save();
+  if (halo) {
+    // viền sáng mờ: tách ông khỏi chữ đỏ phía sau
+    ctx.shadowColor = "rgba(255,250,240,.95)";
+    ctx.shadowBlur = Math.max(2, u * 0.08);
+  }
+  ctx.translate(x, y);
+  ctx.scale(dir, 1);
+  ctx.lineJoin = "round";
+  ctx.lineWidth = Math.max(1, u * 0.018);
+  ctx.strokeStyle = EDGE;
+  // ủng: bước chân so le khi đi
+  const l = walking ? Math.sin(step) * 0.07 * u : 0;
+  ctx.fillStyle = DARK;
+  roundRect(ctx, -0.17 * u + l, -0.1 * u, 0.15 * u, 0.1 * u, 0.03 * u);
+  ctx.fill();
+  roundRect(ctx, 0.03 * u - l, -0.1 * u, 0.15 * u, 0.1 * u, 0.03 * u);
+  ctx.fill();
+  ctx.translate(0, walking ? -Math.abs(Math.sin(step)) * 0.03 * u : 0);
+  if (arm === "carry") {
+    // hộp quà xanh nơ đỏ vác trên vai, sau lưng (vẽ trước để thân và đầu che một phần)
+    ctx.save();
+    ctx.translate(-0.14 * u, -0.66 * u);
+    ctx.rotate(-0.2);
+    const b = 0.34 * u;
+    ctx.fillStyle = "#2E7D32";
+    ctx.fillRect(-b / 2, -b / 2, b, b);
+    ctx.strokeRect(-b / 2, -b / 2, b, b);
+    ctx.fillStyle = "#D32F2F";
+    ctx.fillRect(-b * 0.08, -b / 2, b * 0.16, b);
+    ctx.fillRect(-b / 2, -b * 0.08, b, b * 0.16);
+    blob(ctx, "#D32F2F", [
+      [-b * 0.13, -b * 0.58, b * 0.14, b * 0.08],
+      [b * 0.13, -b * 0.58, b * 0.14, b * 0.08],
+    ]);
+    ctx.restore();
+  }
+  // áo đỏ, viền lông trắng, thắt lưng
+  ctx.beginPath();
+  ctx.ellipse(0, -0.3 * u, 0.22 * u, 0.2 * u, 0, 0, Math.PI * 2);
+  ctx.fillStyle = RED;
+  ctx.fill();
+  ctx.stroke();
+  blob(ctx, WHITE, [[0, -0.12 * u, 0.22 * u, 0.045 * u]]);
+  ctx.fillStyle = DARK;
+  ctx.fillRect(-0.21 * u, -0.27 * u, 0.42 * u, 0.05 * u);
+  ctx.fillStyle = "#E0A100";
+  ctx.fillRect(-0.04 * u, -0.28 * u, 0.08 * u, 0.07 * u);
+  // tay
+  const angle = { down: 0.45, wave: -2.3 + Math.sin(wave) * 0.45, up: -2.75 + Math.sin(wave) * 0.15, carry: 2.36 }[arm] ?? 0.45;
+  ctx.save();
+  ctx.translate(0.15 * u, -0.38 * u);
+  ctx.rotate(angle);
+  ctx.fillStyle = RED;
+  roundRect(ctx, -0.04 * u, 0, 0.08 * u, 0.18 * u, 0.04 * u);
+  ctx.fill();
+  ctx.stroke();
+  blob(ctx, DARK, [[0, 0.19 * u, 0.045 * u]]);
+  ctx.restore();
+  // mặt, râu trắng (viền mờ để thấy trên nền kem), mũi, mắt
+  blob(ctx, "#F3C6A5", [[0.02 * u, -0.6 * u, 0.12 * u]]);
+  ctx.save();
+  ctx.shadowColor = "rgba(80,110,140,.6)";
+  ctx.shadowBlur = Math.max(1, 0.03 * u);
+  blob(ctx, WHITE, [
+    [-0.06 * u, -0.5 * u, 0.08 * u],
+    [0.03 * u, -0.47 * u, 0.09 * u],
+    [0.11 * u, -0.51 * u, 0.065 * u],
+    [0.02 * u, -0.41 * u, 0.065 * u],
+  ]);
+  ctx.restore();
+  blob(ctx, WHITE, [[0.08 * u, -0.555 * u, 0.06 * u, 0.028 * u]]);
+  blob(ctx, "#E8907A", [[0.13 * u, -0.585 * u, 0.026 * u]]);
+  blob(ctx, DARK, [[0.075 * u, -0.635 * u, 0.019 * u]]);
+  // mũ đỏ rủ ra sau, quả bông trắng, vành lông
+  ctx.fillStyle = RED;
+  ctx.beginPath();
+  ctx.moveTo(-0.13 * u, -0.67 * u);
+  ctx.quadraticCurveTo(-0.08 * u, -0.95 * u, -0.27 * u, -0.86 * u);
+  ctx.quadraticCurveTo(0.05 * u, -0.98 * u, 0.15 * u, -0.67 * u);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  blob(ctx, WHITE, [[-0.27 * u, -0.86 * u, 0.05 * u]]);
+  ctx.fillStyle = WHITE;
+  roundRect(ctx, -0.15 * u, -0.72 * u, 0.32 * u, 0.075 * u, 0.035 * u);
+  ctx.fill();
+  ctx.restore();
+}
+
+/** Cây thông phủ tuyết, sao vàng, quả châu (tĩnh). Gốc tại (cx, base), cao h, rộng w. */
+function drawTree(ctx, { cx, base, h, w }) {
+  ctx.fillStyle = "#6B4226";
+  ctx.fillRect(cx - w * 0.06, base - h * 0.12, w * 0.12, h * 0.12);
+  const tiers = [
+    [0.58, 0.1, 0.5],
+    [0.75, 0.32, 0.4],
+    [0.9, 0.53, 0.29],
+  ];
+  for (const [ap, bt, hw] of tiers) {
+    const ay = base - h * ap;
+    const by = base - h * bt;
+    ctx.fillStyle = "#1F6B3A";
+    ctx.beginPath();
+    ctx.moveTo(cx, ay);
+    ctx.lineTo(cx + w * hw, by);
+    ctx.lineTo(cx - w * hw, by);
+    ctx.closePath();
+    ctx.fill();
+    const sn = [];
+    for (let i = -2; i <= 2; i++) sn.push([cx + i * w * hw * 0.42, by - h * 0.015, w * hw * 0.24, h * 0.03]);
+    blob(ctx, "#FFFFFF", sn);
+  }
+  const balls = [
+    [-0.22, 0.2, "#C62828"],
+    [0.2, 0.24, "#E0A100"],
+    [0.02, 0.4, "#2E6FB7"],
+    [-0.13, 0.55, "#E0A100"],
+    [0.12, 0.6, "#C62828"],
+    [-0.04, 0.73, "#C62828"],
+  ];
+  for (const [bx, by, c] of balls) blob(ctx, c, [[cx + bx * w, base - by * h, Math.max(1.2, h * 0.035)]]);
+  star(ctx, cx, base - h * 0.93, h * 0.075, "#E8B52A");
+}
+
+/** Hộp quà đỏ nơ vàng, đáy tại (x, base), cạnh s; `lid` 0 (đóng) → 1 (mở), `sparkles` bay lên khi mở. */
+function drawGift(ctx, { x, base, s, lid, sparkles }) {
+  ctx.fillStyle = "#B71C1C";
+  ctx.fillRect(x, base - s, s, s);
+  ctx.fillStyle = "#E0A100";
+  ctx.fillRect(x + s * 0.42, base - s, s * 0.16, s);
+  if (lid > 0) {
+    ctx.fillStyle = "#5A0E0E"; // lòng hộp
+    ctx.fillRect(x + s * 0.04, base - s, s * 0.92, s * 0.08);
+  }
+  // nắp: bản lề ở góc trên bên phải, mở thì xoay lên
+  ctx.save();
+  ctx.translate(x + s * 1.04, base - s);
+  ctx.rotate(-lid * 1.15);
+  ctx.fillStyle = "#C62828";
+  ctx.fillRect(-s * 1.08, -s * 0.2, s * 1.08, s * 0.2);
+  ctx.fillStyle = "#E0A100";
+  ctx.fillRect(-s * 0.62, -s * 0.2, s * 0.16, s * 0.2);
+  blob(ctx, "#E0A100", [
+    [-s * 0.68, -s * 0.27, s * 0.14, s * 0.08],
+    [-s * 0.4, -s * 0.27, s * 0.14, s * 0.08],
+  ]);
+  ctx.restore();
+  for (const p of sparkles) {
+    ctx.globalAlpha = Math.max(0, p.a);
+    star(ctx, p.x, p.y, p.r, p.c, 4);
+  }
+  ctx.globalAlpha = 1;
+}
+
+const ease = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+
+function makeScene({ W, H, fs, surface, pile, baseline, knock, drawText }) {
+  let textRight = 0;
+  let highest = Infinity;
+  for (let x = 0; x < W; x++) {
+    if (Number.isFinite(surface[x])) {
+      textRight = x + 1;
+      highest = Math.min(highest, surface[x]);
+    }
+  }
+  if (!textRight) return { update() {}, drawBack() {}, drawFront() {} };
+  // Cỡ ông: to nhất mà khi đứng trên chữ cao nhất vẫn không ra khỏi mép trên
+  const u = Math.min(SANTA.heightEm[1] * fs, Math.max(SANTA.heightEm[0] * fs, (highest - fs * 0.15) / 0.98));
+  const feet = baseline + fs * 0.04;
+
+  // Cây thông và hộp quà ở khoảng trống bên phải
+  const x0 = textRight + fs * 0.2;
+  const x1 = W - fs * 0.05;
+  let tree = null;
+  let gift = null;
+  if (x1 - x0 >= SANTA.treeMinEm * fs) {
+    const base = baseline + fs * 0.1;
+    const h = Math.min(base - fs * 0.18, (x1 - x0) * 1.6);
+    const w = Math.min(x1 - x0, h * 0.72);
+    tree = { cx: x1 - w / 2, base, h, w };
+    const gs = Math.min(fs * 0.4, h * 0.3);
+    const gx = x1 - x0 - w >= gs * 0.6 ? tree.cx - w * 0.5 - gs * 0.55 : tree.cx + w * 0.08;
+    gift = { x: gx, base, s: gs, lid: 0, sparkles: [] };
+  }
+  const behindTree = (x) => tree && Math.abs(x - tree.cx) < tree.w * 0.42;
+
+  // Chữ cao (chữ hoa, chữ có nét lên) để núp sau
+  const tall = [];
+  for (let x = 0, start = -1; x <= textRight; x++) {
+    const hi = x < textRight && surface[x] < baseline - fs * 0.62;
+    if (hi && start < 0) start = x;
+    if (!hi && start >= 0) {
+      if (x - start >= 3) tall.push((start + x) / 2);
+      start = -1;
+    }
+  }
+  // Chỗ nấp: sau một chữ cao (không có chữ cao thì sau cây, hoặc ra ngoài mép phải)
+  const hideSpot = () => (tall.length ? pick(tall) : tree ? tree.cx : W + u);
+  const anyX = () => rand(u * 0.4, Math.max(u * 0.5, textRight - u * 0.4));
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  /** Mặt đất khi đi trên chữ: đỉnh cao nhất (chữ + tuyết) trong tầm chân; ngoài chữ thì là chân chữ. */
+  const topGround = (x) => {
+    let g = Infinity;
+    const half = x < textRight ? Math.max(u * 0.22, fs * 0.35) : u * 0.22;
+    for (let c = Math.max(0, Math.floor(x - half)); c <= Math.min(W - 1, Math.ceil(x + half)); c++) {
+      if (Number.isFinite(surface[c])) g = Math.min(g, surface[c] - pile[c]);
+    }
+    return Number.isFinite(g) ? Math.max(g, u * 0.98) : feet;
+  };
+
+  // Kịch bản từng trò: danh sách bước. Xong trò nào ông cũng đi sau các chữ về nấp ở một chữ cao.
+  const plans = {
+    sneak: () =>
+      tall.length > 1 && [
+        { go: pick(tall), layer: "back", speed: 0.45, arm: "down" },
+        { wait: rand(0.6, 1.2) },
+      ],
+    top: () => [
+      { go: anyX(), layer: "top" },
+      { wait: rand(1.5, 2.5), arm: "wave" },
+      { go: anyX(), layer: "top" },
+      { wait: rand(0.8, 1.5) },
+    ],
+    boo: () =>
+      tall.length && [
+        { go: pick(tall), layer: "back" },
+        { boo: 4.2 },
+        { go: pick(tall), layer: "back" },
+        { boo: 4.2 },
+      ],
+    carry: () => {
+      // vác quà đi trên đầu chữ, từ đầu này sang đầu kia rồi quay lại
+      const left = rand(0.08, 0.3) * textRight;
+      const right = rand(0.7, 0.92) * textRight;
+      const [a, b] = Math.random() < 0.5 ? [left, right] : [right, left];
+      return [
+        { go: a, layer: "top", arm: "carry" },
+        { go: b, layer: "top", arm: "carry", speed: 0.8 },
+        { wait: rand(0.6, 1.2), arm: "carry" },
+        { go: a, layer: "top", arm: "carry", speed: 0.8 },
+      ];
+    },
+    gift: () =>
+      gift && [
+        { go: gift.x - u * 0.28, layer: "front" },
+        { open: 4.8 },
+      ],
+  };
+  let lastPlan = "";
+  const nextPlan = () => {
+    const names = Object.keys(plans).filter((n) => n !== lastPlan);
+    for (let tries = 0; tries < 10; tries++) {
+      let r = Math.random() * names.reduce((s, n) => s + SANTA.plans[n], 0);
+      const name = names.find((n) => (r -= SANTA.plans[n]) < 0) ?? names[0];
+      const steps = plans[name]();
+      if (steps) {
+        lastPlan = name;
+        return [...steps, ...hideSteps()];
+      }
+    }
+    return hideSteps();
+  };
+  /** Về nấp: đi sau các chữ tới một chữ cao rồi ngồi nấp (không có chữ cao thì trốn hẳn sau cây). */
+  const hideSteps = () => {
+    const x = hideSpot();
+    return tall.length ? [{ go: x, layer: "back" }, { hide: rand(...SANTA.hideSec), x }] : [{ go: x, layer: "base" }, { hide: rand(...SANTA.hideSec), x, gone: true }];
+  };
+
+  const start = hideSpot();
+  const st = { x: start, y: feet, dx: 0, dy: 0, dir: -1, step: 0, wave: 0, layer: "back", arm: "down", walking: false, visible: true, queue: [{ hide: rand(3, 6), x: start, gone: !tall.length }], cur: null, t: 0, knockT: 0, side: 1 };
+
+  const begin = (s) => {
+    st.cur = s;
+    st.t = 0;
+    st.arm = s.arm ?? "down";
+    if (s.layer) st.layer = s.layer;
+    st.visible = !s.gone;
+    if (s.hide != null) {
+      st.x = s.x;
+      if (!s.gone) st.layer = "back";
+    }
+  };
+
+  const update = (dt) => {
+    if (!st.cur) begin(st.queue.length ? st.queue.shift() : (st.queue = nextPlan()).shift());
+    const s = st.cur;
+    st.t += dt;
+    st.wave += dt * 6;
+    st.walking = false;
+    st.dx = 0;
+    st.dy = 0;
+    let done = false;
+    if (s.go != null) {
+      const d = s.go - st.x;
+      st.dir = s.face ?? (d < 0 ? -1 : 1);
+      const v = SANTA.speedEm * fs * (s.speed ?? 1) * dt;
+      st.walking = true;
+      st.step += dt * 10;
+      if (Math.abs(d) <= v) {
+        st.x = s.go;
+        done = true;
+      } else st.x += Math.sign(d) * v;
+    } else if (s.wait != null) done = st.t >= s.wait;
+    else if (s.hide != null) {
+      // Nấp sau chữ: ngồi thụp, lâu lâu nghiêng người ló ra một bên nhìn, rồi thụt vào; lần sau ló bên kia
+      const c = st.t % 3.2;
+      if (c < dt) st.side = -st.side;
+      const out = c < 1.4 ? 0 : c < 1.8 ? ease((c - 1.4) / 0.4) : c < 2.8 ? 1 : 1 - ease((c - 2.8) / 0.4);
+      st.dir = st.side;
+      st.dx = st.side * out * u * 0.3;
+      st.dy = u * (0.22 - out * 0.12);
+      done = st.t >= s.hide;
+    } else if (s.boo != null) {
+      // hú hòa: thụp xuống sau chữ (vẫn lộ chóp mũ), chờ, bật lên cao, vẫy tay
+      const t = st.t;
+      const low = u * 0.72; // thụp xuống nhưng vẫn lộ chóp mũ
+      if (t < 0.7) st.dy = ease(t / 0.7) * low;
+      else if (t < 1.9) st.dy = low;
+      else if (t < 2.25) st.dy = low - ease((t - 1.9) / 0.35) * (low + u * 0.25);
+      else if (t < 2.6) st.dy = -u * 0.25 + ease((t - 2.25) / 0.35) * u * 0.25;
+      if (t >= 2.25) st.arm = "wave";
+      done = t >= s.boo;
+    } else if (s.open != null) {
+      // mở quà: nắp bật, sao bay lên, nhảy mừng, đóng nắp
+      const t = st.t;
+      st.dir = 1;
+      gift.lid = t < 0.4 ? 0 : t < 1 ? ease((t - 0.4) / 0.6) : t < 3.9 ? 1 : 1 - ease((t - 3.9) / 0.6);
+      if (t >= 1 && t - dt < 1) {
+        const cs = ["#E8B52A", "#FFFFFF", "#E8B52A", "#C62828", "#2E6FB7", "#E8B52A"];
+        for (let i = 0; i < 6; i++) {
+          gift.sparkles.push({ x: gift.x + gift.s * rand(0.2, 0.8), y: gift.base - gift.s, vx: rand(-0.3, 0.3) * fs, vy: -rand(0.5, 0.9) * fs, r: rand(0.05, 0.09) * fs, a: 1, c: cs[i] });
+        }
+      }
+      if (t >= 1.1 && t < 2.8) {
+        st.arm = "up";
+        st.dy = -Math.abs(Math.sin((t - 1.1) * 5.5)) * u * 0.18;
+      }
+      done = t >= s.open;
+    }
+    if (done) st.cur = null;
+
+    if (gift) {
+      for (const p of gift.sparkles) {
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.a -= dt * 0.7;
+      }
+      gift.sparkles = gift.sparkles.filter((p) => p.a > 0);
+    }
+    // Mặt đất: trên chữ hoặc chân chữ; lên xuống mượt (bước lên đầu chữ, nhảy xuống)
+    const g = st.layer === "top" ? topGround(st.x) : feet;
+    st.y += (g - st.y) * Math.min(1, dt * 10);
+    // Nghịch: đi trên chữ thì đá tuyết đọng rơi xuống
+    st.knockT -= dt;
+    if (st.layer === "top" && st.walking && st.knockT <= 0) {
+      const c = Math.round(st.x + st.dir * u * 0.2);
+      if (c >= 0 && c < W && pile[c] > SANTA.knockEm * fs) {
+        knock(c, u * 0.35);
+        st.knockT = 0.6;
+      }
+    }
+  };
+
+  const santa = (ctx, halo) =>
+    drawSanta(ctx, { x: st.x + st.dx, y: st.y + st.dy, u, dir: st.dir, step: st.step, walking: st.walking, arm: st.arm, wave: st.wave, halo });
+  // Lớp sau: sau cây (lúc ở gần cây) hoặc sau chữ (vẽ lại chữ đè lên ông)
+  const inBack = () => st.visible && (behindTree(st.x) || st.layer === "back");
+
+  return {
+    update,
+    drawBack(ctx) {
+      if (!inBack()) return;
+      // Sau chữ hoặc sau cây: phần dưới chân chữ bị che (thụp xuống là biến mất sau chữ, không lún qua)
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, W, feet + 1);
+      ctx.clip();
+      santa(ctx, false);
+      ctx.restore();
+      if (st.layer === "back") drawText(ctx, st.x + st.dx - u * 0.6, st.y + st.dy - u * 1.05, u * 1.2, u * 1.15);
+    },
+    drawFront(ctx) {
+      if (tree) drawTree(ctx, tree);
+      if (gift) drawGift(ctx, gift);
+      if (st.visible && !inBack()) santa(ctx, true);
+    },
+  };
+}
+
+function runSnow(h1, canvas, text, font, cs, frame, isDead) {
+  const fs = parseFloat(cs.fontSize);
+  // Khung tuyết nhô lên trên tên quán tới mép trên khung menu (chỗ cho ông già Noel đứng trên đầu chữ)
+  const top = Math.round(Math.max(fs * SNOW.topEm, h1.offsetTop));
+  // Khoảng trống bên phải tên quán (cùng dòng, tới lề phải): chỗ cho cây thông. Tiêu đề menu cùng dòng thì không có.
+  const head = h1.parentElement;
+  const title = head.querySelector("p");
+  const titleBelow = !title || title.offsetTop >= h1.offsetTop + h1.offsetHeight - 2;
+  const padR = parseFloat(getComputedStyle(head).paddingRight) || 0;
+  const free = titleBelow ? Math.max(0, head.offsetLeft + head.clientWidth - padR - (h1.offsetLeft + h1.offsetWidth)) : 0;
+  // Ít nhất rộng hơn khung chữ một chút: đuôi chữ viết tay (ví dụ chữ s cuối) thường nhô ra ngoài khung
+  const W = Math.max(1, Math.floor(h1.clientWidth + Math.max(fs * 0.15, free)));
+  const H = Math.max(1, Math.ceil(h1.clientHeight) + top);
+  canvas.style.top = `${-top}px`;
+  canvas.style.width = `${W}px`;
+  canvas.style.height = `${H}px`;
+  const ctx = canvas.getContext("2d");
+
+  // Mép trên nét chữ: vẽ lại tên quán bằng đúng font lên canvas ẩn. Tên xuống dòng thì không đọng (chỉ rơi qua).
+  const range = document.createRange();
+  range.selectNodeContents(h1.firstChild);
+  const oneLine = range.getClientRects().length <= 1;
+  // Đo đường chân chữ thật trên trang (phần tử rỗng canh theo baseline), không đoán từ thông số font
+  const probe = document.createElement("span");
+  probe.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+  h1.insertBefore(probe, canvas);
+  const baseline = top + probe.offsetTop;
+  probe.remove();
+  const surface = oneLine ? letterSurface(text, font, W, H, baseline) : new Float32Array(W).fill(Infinity);
+  const { seg, list } = strokeSegments(surface, fs * 0.08);
+  const pile = new Float32Array(W);
+  const tmp = new Float32Array(W);
+
+  const spawn = (f, anywhere) => {
+    f.size = rand(SNOW.sizeEm[0], SNOW.sizeEm[1]) * fs;
+    f.x0 = rand(0, W);
+    f.y = anywhere ? rand(-f.size, H) : -f.size;
+    f.v = H / rand(SNOW.fallSec[0], SNOW.fallSec[1]);
+    f.sway = rand(0.05, 0.14) * fs;
+    f.w = rand(0.5, 1.1);
+    f.ph = rand(0, Math.PI * 2);
+    f.rot = rand(0, Math.PI);
+    f.vr = rand(-0.5, 0.5);
+    f.x = f.x0;
+    return f;
+  };
+  const flakes = Array.from({ length: SNOW.flakes }, () => spawn({}, true));
+  const clumps = [];
+
+  const land = (x, size) => {
+    const cx = Math.round(x);
+    const s = seg[cx];
+    const r = Math.max(2, size * 0.9);
+    for (let c = Math.max(0, Math.floor(cx - r)); c <= Math.min(W - 1, Math.ceil(cx + r)); c++) {
+      if (seg[c] !== s) continue;
+      const d = (c - cx) / r;
+      pile[c] += SNOW.landEm * fs * (1 - d * d);
+    }
+    const sg = list[s];
+    let max = 0;
+    let vol = 0;
+    let wx = 0;
+    for (let c = sg.start; c <= sg.end; c++) {
+      max = Math.max(max, pile[c]);
+      vol += pile[c];
+      wx += pile[c] * c;
+    }
+    if (max < SNOW.dropEm * fs || vol <= 0) return;
+    // Đủ nhiều: gom thành cục rơi xuống
+    const gx = wx / vol;
+    spawnClump(gx, vol * (1 - SNOW.keep));
+    for (let c = sg.start; c <= sg.end; c++) pile[c] *= SNOW.keep;
+  };
+
+  /** Cục tuyết rơi từ mặt lớp tuyết tại cột gx, thể tích `fall`. */
+  function spawnClump(gx, fall) {
+    const gc = Math.max(0, Math.min(W - 1, Math.round(gx)));
+    const cr = Math.min(fs * 0.22, Math.max(fs * 0.08, Math.sqrt(fall / Math.PI)));
+    clumps.push({
+      x: gx,
+      y: surface[gc] - pile[gc] + cr * 0.6,
+      r: cr,
+      vy: 0,
+      vx: rand(-0.15, 0.15) * fs,
+      rot: rand(0, Math.PI),
+      vr: rand(-1.5, 1.5),
+      alpha: 1,
+      parts: [
+        [0, 0, 0.75],
+        [rand(-0.5, -0.3), rand(-0.3, 0.2), rand(0.4, 0.55)],
+        [rand(0.3, 0.5), rand(-0.3, 0.2), rand(0.4, 0.55)],
+        [rand(-0.2, 0.2), rand(-0.6, -0.4), rand(0.35, 0.5)],
+      ],
+    });
+  }
+
+  /** Ông già Noel đá tuyết: tuyết đọng quanh cột cx rơi xuống thành cục. */
+  const knock = (cx, half) => {
+    let vol = 0;
+    let wx = 0;
+    for (let c = Math.max(0, Math.floor(cx - half)); c <= Math.min(W - 1, Math.ceil(cx + half)); c++) {
+      const v = pile[c] * 0.85;
+      vol += v;
+      wx += v * c;
+      pile[c] -= v;
+    }
+    if (vol > 0) spawnClump(wx / vol, vol);
+  };
+
+  // Tên quán vẽ lại đè lên ông già Noel khi ông đi sau chữ (cùng font, màu, vị trí với chữ thật)
+  let textSprite = null;
+  const drawText = (c2, x, y, w, h) => {
+    if (!textSprite || textSprite.k !== k) {
+      const tc = document.createElement("canvas");
+      tc.width = Math.ceil(W * k);
+      tc.height = Math.ceil(H * k);
+      const t2 = tc.getContext("2d");
+      t2.setTransform(k, 0, 0, k, 0, 0);
+      t2.font = font;
+      // Viền màu nền quanh nét chữ: tách chữ khỏi ông già Noel nấp phía sau (chữ đỏ, áo đỏ không dính vào nhau)
+      t2.lineJoin = "round";
+      t2.lineWidth = fs * 0.07;
+      t2.strokeStyle = getComputedStyle(document.body).backgroundColor;
+      t2.strokeText(text, 0, baseline);
+      t2.fillStyle = cs.color;
+      t2.fillText(text, 0, baseline);
+      textSprite = { tc, k };
+    }
+    c2.save();
+    c2.beginPath();
+    c2.rect(x, y, w, h);
+    c2.clip();
+    c2.drawImage(textSprite.tc, 0, 0, W, H);
+    c2.restore();
+  };
+
+  const scene = makeScene({ W, H, fs, surface, pile, baseline, knock, drawText });
+
+  // Lớp tuyết tự dàn đều theo nét (không thành cột nhọn)
+  const settle = () => {
+    for (let c = 0; c < W; c++) {
+      const s = seg[c];
+      if (s < 0) continue;
+      const l = c > 0 && seg[c - 1] === s ? pile[c - 1] : pile[c];
+      const r = c < W - 1 && seg[c + 1] === s ? pile[c + 1] : pile[c];
+      tmp[c] = pile[c] + 0.12 * (l + r - 2 * pile[c]);
+    }
+    for (let c = 0; c < W; c++) if (seg[c] >= 0) pile[c] = tmp[c];
+    // Góc nghỉ: lớp tuyết thấp dần về hai đầu nét (mũ tuyết tròn, không thành khối vuông)
+    for (const sg of list) {
+      for (let c = sg.start; c <= sg.end; c++) {
+        const edge = Math.min(c - sg.start, sg.end - c) + 1;
+        if (pile[c] > edge * 0.7) pile[c] = edge * 0.7;
+      }
+    }
+  };
+
+  const drawPile = () => {
+    const min = 0.4;
+    ctx.fillStyle = "#fff";
+    ctx.strokeStyle = "rgba(80,110,140,.45)";
+    ctx.lineWidth = 1;
+    let c = 0;
+    while (c < W) {
+      if (seg[c] < 0 || pile[c] < min) {
+        c++;
+        continue;
+      }
+      const s = seg[c];
+      const a = c;
+      while (c < W && seg[c] === s && pile[c] >= min) c++;
+      const b = c - 1;
+      // Đáy lớp tuyết đi đúng theo mép trên nét chữ (không nối thẳng hai đầu: nét cong sẽ bị tô lấn vào chữ)
+      ctx.beginPath();
+      for (let x = a; x <= b; x++) ctx.lineTo(x + 0.5, surface[x] - pile[x]);
+      for (let x = b; x >= a; x--) ctx.lineTo(x + 0.5, surface[x] + 0.5);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      for (let x = a; x <= b; x++) (x === a ? ctx.moveTo : ctx.lineTo).call(ctx, x + 0.5, surface[x] - pile[x]);
+      ctx.stroke();
+    }
+  };
+
+  let k = 0;
+  let lastScale = 0;
+  let last = 0;
+  let t = 0;
+  const resize = () => {
+    // Khung bị co giãn (transform: scale) và có thể xoay: lấy tỉ lệ thật để canvas không bị nhòe
+    const r = h1.getBoundingClientRect();
+    const s = Math.max(r.width, r.height) / Math.max(h1.offsetWidth, h1.offsetHeight, 1);
+    if (Math.abs(s - lastScale) < 0.01) return;
+    lastScale = s;
+    k = Math.min(3, Math.max(1, s * (window.devicePixelRatio || 1)));
+    canvas.width = Math.ceil(W * k);
+    canvas.height = Math.ceil(H * k);
+  };
+  let sinceResize = 0;
+
+  const step = (now) => {
+    if (isDead()) return;
+    frame(step);
+    if (now - last < 1000 / SNOW.fps - 2) return;
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 0;
+    last = now;
+    t += dt;
+    sinceResize += dt;
+    if (!k || sinceResize > 2) {
+      sinceResize = 0;
+      resize();
+    }
+
+    for (const f of flakes) {
+      f.y += f.v * dt;
+      f.rot += f.vr * dt;
+      f.x = f.x0 + Math.sin(f.ph + t * f.w) * f.sway;
+      const cx = Math.round(f.x);
+      if (cx >= 0 && cx < W && seg[cx] >= 0 && f.y + f.size * 0.3 >= surface[cx] - pile[cx]) {
+        land(f.x, f.size);
+        spawn(f, false);
+      } else if (f.y - f.size > H || f.x < -f.size || f.x > W + f.size) spawn(f, false);
+    }
+    settle();
+    for (let i = clumps.length - 1; i >= 0; i--) {
+      const c = clumps[i];
+      c.vy += SNOW.gravityEm * fs * dt;
+      c.y += c.vy * dt;
+      c.x += c.vx * dt;
+      c.rot += c.vr * dt;
+      // mờ dần ở 40% cuối quãng rơi, hết hẳn trước mép dưới khung tên quán
+      c.alpha = Math.max(0, Math.min(1, (H - c.r - c.y) / (H * 0.4)));
+      if (c.alpha <= 0) clumps.splice(i, 1);
+    }
+
+    // Xóa toàn bộ theo điểm ảnh thật (canvas làm tròn lên, xóa theo đơn vị khung sẽ sót vệt ở mép)
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    scene.update(dt);
+    scene.drawBack(ctx); // ông già Noel khi ở sau cây hoặc sau chữ
+    drawPile();
+    scene.drawFront(ctx); // cây thông, hộp quà, ông già Noel khi ở trước
+    for (const c of clumps) drawClump(ctx, c);
+    for (const f of flakes) drawFlake(ctx, f);
+  };
+  frame(step);
+}
+
 function buildBoard(board, shop, menu, option) {
   board.replaceChildren();
   board.style.gridTemplateRows = "";
@@ -291,7 +1144,9 @@ function buildBoard(board, shop, menu, option) {
   // Đầu trang tối giản (tên quán + tiêu đề menu), không hiện SĐT/địa chỉ để dành chỗ cho món.
   // Nhiều cột: nằm đầu cột cuối, để cột cháo cao hết màn hình.
   const top = el("header", "top");
-  top.appendChild(el("h1", "display", shop.name));
+  const brand = el("h1", "brand", shop.name);
+  brand.appendChild(brandSnow());
+  top.appendChild(brand);
   top.appendChild(el("p", "", menu.title));
 
   // option.columns: mỗi cột là danh sách khối, mỗi khối { n, groups }.
@@ -525,6 +1380,7 @@ function render(board, shop, menu) {
   if (best.k >= K_MIN) fillRowGap(board);
   document.title = `${menu.title} · ${shop.name}`;
   scale(board);
+  startBrandSnow(board.querySelector(".top h1.brand"));
 }
 
 /**
