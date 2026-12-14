@@ -7,7 +7,7 @@
   --pumpkin:#EE9F33; --pumpkin-ink:#241500; --pumpkin-soft:#FBE6C2;
   --berry:#B8385F; --berry-ink:#FFFFFF; --berry-soft:#F8E1E7; --berry-soft-ink:#561429;
   --group:#9A4300; --bowl-group:#9A4300; --special-bowl:rgba(238,159,51,.25);
-  color-scheme:light;
+  color-scheme:only light;
 }
 /* Tông tối dịu: chỉ dùng khi đặt data-theme="dark" (không tự bật theo trình duyệt) */
 :root[data-theme="dark"]{
