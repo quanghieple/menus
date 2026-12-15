@@ -1,7 +1,7 @@
 {
-  "version": 27,
-  "updated_at": "2026-12-14T21:19:16+07:00",
-  "title": "Menu thứ Ba",
+  "version": 28,
+  "updated_at": "2026-12-16T06:08:40+07:00",
+  "title": "Menu thứ Tư",
   "groups": [
     {
       "id": "chao-cao-cap",
@@ -10,7 +10,7 @@
       "display": "list",
       "items": [
         {
-          "name": "Tôm sốt súp lơ xanh, phomai tươi",
+          "name": "Sườn non hầm hạt sen, gạo lứt rang",
           "prices": [
             {
               "value": 20000,
@@ -24,7 +24,7 @@
           "tags": []
         },
         {
-          "name": "Tim heo hầm song hạt",
+          "name": "Ếch sốt mướp hương, mix hạt",
           "prices": [
             {
               "value": 20000,
@@ -60,7 +60,7 @@
           "tags": []
         },
         {
-          "name": "Gà ác",
+          "name": "Thăn bò",
           "prices": [
             {
               "value": 15000,
@@ -75,20 +75,6 @@
         },
         {
           "name": "Lươn",
-          "prices": [
-            {
-              "value": 15000,
-              "label": "Nhỏ"
-            },
-            {
-              "value": 20000,
-              "label": "Lớn"
-            }
-          ],
-          "tags": []
-        },
-        {
-          "name": "Thăn bò",
           "prices": [
             {
               "value": 15000,
@@ -124,14 +110,14 @@
       "display": "list",
       "items": [
         {
-          "name": "Súp gà ngô nấm",
+          "name": "Nui mềm thịt trứng",
           "prices": [
             {
-              "value": 20000,
+              "value": 15000,
               "label": "Nhỏ"
             },
             {
-              "value": 25000,
+              "value": 20000,
               "label": "Lớn"
             }
           ],
@@ -147,25 +133,18 @@
       "note": "Giá tùy loại hạt",
       "items": [
         {
-          "name": "Sữa hạt cacao hạnh nhân",
+          "name": "Sữa hạt điều đậu xanh cốt dừa",
           "prices": [
             {
-              "value": 17000,
+              "value": 15000,
               "label": "Ly 270ml"
             },
             {
-              "value": 23000,
+              "value": 20000,
               "label": "Chai 330ml"
-            },
-            {
-              "value": 45000,
-              "label": "2 chai"
             }
           ],
-          "tags": [
-            "moi"
-          ],
-          "desc": "Ly 270ml, chai 330ml"
+          "tags": []
         }
       ]
     },
@@ -175,7 +154,7 @@
       "display": "list",
       "items": [
         {
-          "name": "Thêm Thịt - Hạt",
+          "name": "Thêm thịt - hạt",
           "prices": [
             {
               "value": 5000
@@ -185,5 +164,8 @@
         }
       ]
     }
+  ],
+  "notes": [
+    "Rau củ hôm nay: rau cải ngọt, bí đỏ, khoai lang."
   ]
 }
