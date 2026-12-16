@@ -1224,7 +1224,21 @@ function setK(k) {
   document.documentElement.style.fontSize = `${(BASE_FONT * k).toFixed(3)}px`;
 }
 
+/** Tên nhóm luôn một dòng (nowrap): tên nào rộng hơn chỗ của nó thì giảm cỡ chữ riêng tên đó (--gs). */
+function fitHeads(board) {
+  for (const h of board.querySelectorAll(".ghead h2")) {
+    h.style.removeProperty("--gs");
+    if (!h.getClientRects().length) continue;
+    let gs = 1;
+    for (let i = 0; i < 3 && h.scrollWidth > h.clientWidth; i++) {
+      gs = Math.max(0.2, (gs * h.clientWidth * 0.98) / h.scrollWidth);
+      h.style.setProperty("--gs", gs.toFixed(3));
+    }
+  }
+}
+
 function fits(board) {
+  fitHeads(board);
   if (board.scrollHeight > board.clientHeight + 1 || board.scrollWidth > board.clientWidth + 1) return false;
   for (const node of board.querySelectorAll(".top, .grid, .col, .notes, .row")) {
     if (node.scrollHeight > node.clientHeight + 1 || node.scrollWidth > node.clientWidth + 1) return false;
@@ -1384,6 +1398,7 @@ function render(board, shop, menu) {
   setK(Math.max(best.k, K_MIN));
   setBn(board, best.k >= K_MIN ? bestSplitBn(board) : 1);
   if (best.k >= K_MIN) fillRowGap(board);
+  fitHeads(board);
   document.title = `${menu.title} · ${shop.name}`;
   scale(board);
   startBrandSnow(board.querySelector(".top h1.brand"));
