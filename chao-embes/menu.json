@@ -1,7 +1,7 @@
 {
-  "version": 31,
-  "updated_at": "2026-12-19T23:09:57+07:00",
-  "title": "Menu Chủ Nhật",
+  "version": 32,
+  "updated_at": "2026-12-20T21:37:06+07:00",
+  "title": "Menu thứ Hai",
   "groups": [
     {
       "id": "chao-cao-cap",
@@ -10,21 +10,21 @@
       "display": "list",
       "items": [
         {
-          "name": "Cá thu sốt mướp hương bơ tỏi mix hạt",
+          "name": "Bồ câu hầm hạt đậu gà",
           "prices": [
             {
-              "value": 25000,
+              "value": 20000,
               "label": "Nhỏ"
             },
             {
-              "value": 30000,
+              "value": 25000,
               "label": "Lớn"
             }
           ],
           "tags": []
         },
         {
-          "name": "Gà ác tiềm hạt sen, táo đỏ",
+          "name": "Óc heo chưng bí đỏ mix song hạt",
           "prices": [
             {
               "value": 20000,
@@ -104,14 +104,36 @@
       ]
     },
     {
+      "id": "mon-an",
+      "name": "Món ăn",
+      "block": 2,
+      "display": "list",
+      "items": [
+        {
+          "name": "Nui mềm thịt trứng",
+          "prices": [
+            {
+              "value": 15000,
+              "label": "Nhỏ"
+            },
+            {
+              "value": 20000,
+              "label": "Lớn"
+            }
+          ],
+          "tags": []
+        }
+      ]
+    },
+    {
       "id": "sua-hat",
       "name": "Sữa hạt",
-      "block": 2,
+      "block": 3,
       "display": "drink",
       "note": "Giá tùy loại hạt",
       "items": [
         {
-          "name": "Sữa hạt điều bắp ngọt cốt dừa",
+          "name": "Sữa hạt maca mix sen tươi",
           "prices": [
             {
               "value": 18000,
@@ -120,18 +142,19 @@
             {
               "value": 23000,
               "label": "Chai 330ml"
+            },
+            {
+              "value": 45000,
+              "label": "2 chai"
             }
           ],
-          "tags": [
-            "moi"
-          ],
-          "desc": "Ly giấy nóng 270ml, chai ấm 330ml"
+          "tags": []
         }
       ]
     },
     {
       "id": "dac-biet",
-      "block": 3,
+      "block": 4,
       "display": "list",
       "items": [
         {
@@ -145,8 +168,5 @@
         }
       ]
     }
-  ],
-  "notes": [
-    "Rau củ hôm nay: rau mồng tơi, bí đỏ, khoai lang."
   ]
 }
