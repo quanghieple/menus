@@ -1,6 +1,6 @@
 {
-  "version": 42,
-  "updated_at": "2026-12-31T05:47:16+07:00",
+  "version": 43,
+  "updated_at": "2026-12-31T06:01:59+07:00",
   "title": "Menu thứ Năm",
   "groups": [
     {
@@ -153,8 +153,5 @@
         }
       ]
     }
-  ],
-  "notes": [
-    "Rau củ hôm nay: rau mồng tơi, khoai lang, bí đỏ."
   ]
 }
