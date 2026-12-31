@@ -1,7 +1,7 @@
 {
-  "version": 43,
-  "updated_at": "2026-12-31T06:01:59+07:00",
-  "title": "Menu thứ Năm",
+  "version": 44,
+  "updated_at": "2026-12-31T22:43:58+07:00",
+  "title": "Menu thứ Sáu",
   "groups": [
     {
       "id": "chao-cao-cap",
@@ -10,21 +10,21 @@
       "display": "list",
       "items": [
         {
-          "name": "Bồ câu hầm hạt điều rang",
+          "name": "Cá hồi sốt bơ tỏi mix nấm đông cô",
           "prices": [
             {
               "label": "Nhỏ",
-              "value": 20000
+              "value": 25000
             },
             {
               "label": "Lớn",
-              "value": 25000
+              "value": 30000
             }
           ],
           "tags": []
         },
         {
-          "name": "Cá lóc om bầu mix hạt quinoa",
+          "name": "Thăn bò hầm đậu đỏ tươi giàu sắt",
           "prices": [
             {
               "label": "Nhỏ",
@@ -60,7 +60,7 @@
           "tags": []
         },
         {
-          "name": "Lươn",
+          "name": "Ếch",
           "prices": [
             {
               "label": "Nhỏ",
@@ -74,7 +74,7 @@
           "tags": []
         },
         {
-          "name": "Thăn bò",
+          "name": "Lươn",
           "prices": [
             {
               "label": "Nhỏ",
@@ -96,7 +96,8 @@
       "display": "list",
       "items": [
         {
-          "name": "Súp gà ngô nấm",
+          "name": "Súp mix nui ngôi sao gà ác, nấm",
+          "desc": "Cho em bé",
           "prices": [
             {
               "label": "Nhỏ",
@@ -119,16 +120,19 @@
       "note": "Giá tùy loại hạt",
       "items": [
         {
-          "name": "Sữa hạt điều đậu xanh cốt dừa",
-          "desc": "Ly 270ml, chai 330ml",
+          "name": "Sữa hạt maca mix đậu gà",
           "prices": [
             {
               "label": "Ly 270ml",
-              "value": 15000
+              "value": 17000
             },
             {
               "label": "Chai 330ml",
-              "value": 20000
+              "value": 23000
+            },
+            {
+              "label": "2 chai",
+              "value": 45000
             }
           ],
           "tags": [
@@ -153,5 +157,8 @@
         }
       ]
     }
+  ],
+  "notes": [
+    "Rau củ hôm nay: rau cải ngọt, khoai lang, cà rốt."
   ]
 }
